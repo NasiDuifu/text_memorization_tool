@@ -1,0 +1,230 @@
+/*
+ * Layout and colors of the app.
+ *
+ * Sizes in "rem" grow and shrink with the zoom level (1rem is 16 pixels at
+ * 100% zoom). Sizes in "px" always stay the same.
+ */
+
+/* Every color used in the app. A color theme only needs to change these. */
+:root {
+  --window-color: #f0f0f0;
+  --text-color: #1a1a1a;
+  --box-color: #ffffff;
+  --border-color: #a0a0a0;
+  --button-color: #fdfdfd;
+  --button-hover-color: #e5f1fb;
+  --accent-color: #0067c0;
+  --problem-color: #b3261e;
+}
+
+/* Make sizes include padding and borders */
+* {
+  box-sizing: border-box;
+}
+
+/* Window */
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--window-color);
+  color: var(--text-color);
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* Screens: everything is stacked in a column that fills the window. If it
+   can't all fit (a small window that is zoomed in far), the screen scrolls. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.screen > * {
+  flex-shrink: 0;
+}
+
+/* Hide the screen that isn't being shown */
+.screen[hidden] {
+  display: none;
+}
+
+/* Labels with a textbox or buttons next to them */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.seed-field {
+  justify-content: flex-end;
+}
+
+.rounds-field {
+  justify-content: center;
+}
+
+/* Small textboxes */
+input {
+  width: 6rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--border-color);
+  background: var(--box-color);
+  color: inherit;
+  font: inherit;
+}
+
+/* Large rounded boxes: the input text box takes up all of the space left in the
+   window. The padding keeps the scrollbar clear of the rounded corners. */
+.text-box {
+  flex: 1 1 0;
+  min-height: 64px;
+  margin: 0.4rem 0 1rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--box-color);
+}
+
+/* The round text box is only as tall as its text, and is centered in the space
+   left in the window. Once it fills that space, its text scrolls instead. */
+#memorization-screen .text-box {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0;
+}
+
+/* Keep a gap above and below the round text box when it's at its tallest */
+#memorization-screen .field {
+  margin-bottom: 1rem;
+}
+
+.exit-row {
+  margin-top: 1rem;
+}
+
+/* The scrolling areas inside of the large boxes */
+#text-input,
+#round-scroller {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.4rem;
+  overflow-y: auto;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+#text-input {
+  resize: none;
+}
+
+/* Center the round text. Automatic margins share out the leftover space, so
+   text that is too tall to fit starts at the top and scrolls instead. Lines
+   only wrap at spaces, so a single blank is never split across two lines. */
+#round-scroller {
+  display: flex;
+  height: auto;
+  min-height: 0;
+  padding: 1.1rem 0.4rem;
+}
+
+#round-text {
+  margin: auto;
+  text-align: center;
+}
+
+/* Outline whichever textbox is being used */
+input:focus,
+.text-box:focus-within {
+  outline: 1px solid var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+/* Buttons */
+button {
+  padding: 0.25rem 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.3rem;
+  background: var(--button-color);
+  color: inherit;
+  font: inherit;
+}
+
+button:hover:enabled {
+  background: var(--button-hover-color);
+  border-color: var(--accent-color);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-color);
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+.icon-button {
+  padding: 0.25rem 0.6rem;
+}
+
+/* Messages about inputs that need to be fixed. Each one is on its own line. */
+#problems {
+  margin-top: 0.5rem;
+  color: var(--problem-color);
+  text-align: center;
+  white-space: pre-line;
+}
+
+#problems:empty {
+  display: none;
+}
+
+/* Bottom row of each screen: always tall enough for the zoom control */
+.bottom-row {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.send-row {
+  justify-content: center;
+  margin-top: 0.8rem;
+}
+
+.exit-row {
+  justify-content: flex-end;
+}
+
+/* Zoom control: stays the same size at every zoom level, so its buttons don't
+   move away from the mouse while zooming */
+#zoom-control {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  background: var(--window-color);
+  font-size: 15px;
+}
+
+#zoom-control button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 5px;
+}
+
+#zoom-label {
+  width: 52px;
+  text-align: center;
+}

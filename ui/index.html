@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Text Memorization Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Home screen: where the user enters the text, rounds, and seed -->
+  <main id="home-screen" class="screen">
+
+    <!-- Seed (top right corner) -->
+    <div class="field seed-field">
+      <label for="seed-input">Seed:</label>
+      <input id="seed-input" type="text" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <!-- Text to memorize (center) -->
+    <label for="text-input">Input Text:</label>
+    <div class="text-box">
+      <textarea id="text-input" spellcheck="false"></textarea>
+    </div>
+
+    <!-- Number of rounds (below the main textbox) -->
+    <div class="field rounds-field">
+      <label for="rounds-input">Number of Rounds:</label>
+      <input id="rounds-input" type="text" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <!-- Messages about inputs that need to be fixed (hidden when empty) -->
+    <div id="problems" role="alert"></div>
+
+    <!-- Send button (below the number of rounds) -->
+    <div class="bottom-row send-row">
+      <button id="send-button" type="button">Send</button>
+    </div>
+  </main>
+
+  <!-- Memorization screen: where the user steps through the rounds -->
+  <main id="memorization-screen" class="screen" hidden>
+
+    <!-- Round label and arrow buttons (top left) -->
+    <div class="field">
+      <button id="previous-button" class="icon-button" type="button" aria-label="Previous round">◀</button>
+      <span id="round-label" aria-live="polite"></span>
+      <button id="next-button" class="icon-button" type="button" aria-label="Next round">▶</button>
+    </div>
+
+    <!-- Text for the current round (middle) -->
+    <div class="text-box">
+      <div id="round-scroller" tabindex="0">
+        <div id="round-text"></div>
+      </div>
+    </div>
+
+    <!-- Exit button (bottom right) -->
+    <div class="bottom-row exit-row">
+      <button id="exit-button" type="button">Exit</button>
+    </div>
+  </main>
+
+  <!-- Zoom control (bottom left of both screens) -->
+  <div id="zoom-control">
+    <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+    <span id="zoom-label"></span>
+    <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
