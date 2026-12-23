@@ -33,7 +33,7 @@
 
     <!-- Send button (below the number of rounds) -->
     <div class="bottom-row send-row">
-      <button id="send-button" type="button">Send</button>
+      <button id="send-button" class="main-button" type="button">Send</button>
     </div>
   </main>
 
@@ -42,9 +42,13 @@
 
     <!-- Round label and arrow buttons (top left) -->
     <div class="field">
-      <button id="previous-button" class="icon-button" type="button" aria-label="Previous round">◀</button>
+      <button id="previous-button" class="icon-button" type="button" aria-label="Previous round">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 L8.5 12 L14.5 18"/></svg>
+      </button>
       <span id="round-label" aria-live="polite"></span>
-      <button id="next-button" class="icon-button" type="button" aria-label="Next round">▶</button>
+      <button id="next-button" class="icon-button" type="button" aria-label="Next round">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg>
+      </button>
     </div>
 
     <!-- Text for the current round (middle) -->
@@ -62,9 +66,13 @@
 
   <!-- Zoom control (bottom left of both screens) -->
   <div id="zoom-control">
-    <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+    <button id="zoom-out-button" type="button" aria-label="Zoom out">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg>
+    </button>
     <span id="zoom-label"></span>
-    <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+    <button id="zoom-in-button" type="button" aria-label="Zoom in">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
+    </button>
   </div>
 
   <script src="app.js"></script>

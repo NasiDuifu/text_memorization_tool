@@ -22,7 +22,7 @@ PAGE_PATH = Path(__file__).resolve().parent / "ui" / "index.html"
 
 # Window sizes, in pixels (width, height)
 WINDOW_SIZE = (800, 600)
-MIN_WINDOW_SIZE = (600, 450)
+MIN_WINDOW_SIZE = (720, 540)
 
 
 # Converts text entered by the user into a whole number.

@@ -12,7 +12,7 @@ const MAX_ZOOM = 200;
 const ZOOM_STEP = 10;
 
 // Size of 1rem at 100% zoom, in pixels
-const BASE_FONT_SIZE = 16;
+const BASE_FONT_SIZE = 19.2;
 
 // How far the mouse wheel reports moving for one notch
 const WHEEL_NOTCH = 100;

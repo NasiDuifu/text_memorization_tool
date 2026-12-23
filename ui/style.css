@@ -1,20 +1,41 @@
 /*
  * Layout and colors of the app.
  *
- * Sizes in "rem" grow and shrink with the zoom level (1rem is 16 pixels at
- * 100% zoom). Sizes in "px" always stay the same.
+ * Sizes in "rem" grow and shrink with the zoom level (1rem is 19.2 pixels
+ * at 100% zoom). Sizes in "px" always stay the same.
  */
+
+/* The app's font, which can be any weight from 200 (thin) to 1000 (thick). It is
+   used for every character except the underscore (U+5F), because Nunito leaves
+   gaps between underscores. Blanks use the next font (Segoe UI) instead, so
+   they look like solid lines. */
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/Nunito.ttf") format("truetype");
+  font-weight: 200 1000;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
 
 /* Every color used in the app. A color theme only needs to change these. */
 :root {
-  --window-color: #f0f0f0;
-  --text-color: #1a1a1a;
+  --window-color: #ffffff;
+  --text-color: #111111;
   --box-color: #ffffff;
-  --border-color: #a0a0a0;
-  --button-color: #fdfdfd;
-  --button-hover-color: #e5f1fb;
-  --accent-color: #0067c0;
+  --border-color: #111111;
+  --button-color: #ffffff;
+  --button-text-color: #111111;
+  --button-hover-color: #111111;
+  --button-hover-text-color: #ffffff;
+  --main-button-color: #111111;
+  --main-button-text-color: #ffffff;
+  --main-button-hover-color: #444444;
   --problem-color: #b3261e;
+}
+
+/* Text size of the labels, small textboxes, and buttons. This is 22.8 pixels
+   at 100% zoom, to match the zoom label. */
+:root {
+  --label-size: 1.1875rem;
 }
 
 /* Make sizes include padding and borders */
@@ -28,7 +49,7 @@ body {
   overflow: hidden;
   background: var(--window-color);
   color: var(--text-color);
-  font-family: "Segoe UI", sans-serif;
+  font-family: "Nunito", "Segoe UI", sans-serif;
 }
 
 /* Screens: everything is stacked in a column that fills the window. If it
@@ -50,6 +71,19 @@ body {
   display: none;
 }
 
+/* Labels are slightly bold, so they stand out from the text being memorized */
+label,
+#round-label,
+#zoom-label,
+#problems {
+  font-weight: 600;
+}
+
+label,
+#round-label {
+  font-size: var(--label-size);
+}
+
 /* Labels with a textbox or buttons next to them */
 .field {
   display: flex;
@@ -65,24 +99,27 @@ body {
   justify-content: center;
 }
 
-/* Small textboxes */
+/* Small textboxes: a line to write on, like the blanks in the rounds */
 input {
   width: 6rem;
   padding: 0.2rem 0.4rem;
-  border: 1px solid var(--border-color);
-  background: var(--box-color);
+  border: none;
+  border-bottom: 2px solid var(--border-color);
+  background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--label-size);
+  text-align: center;
 }
 
 /* Large rounded boxes: the input text box takes up all of the space left in the
    window. The padding keeps the scrollbar clear of the rounded corners. */
 .text-box {
   flex: 1 1 0;
-  min-height: 64px;
+  min-height: 77px;
   margin: 0.4rem 0 1rem;
   padding: 0.4rem;
-  border: 1px solid var(--border-color);
+  border: 3.8px solid var(--border-color);
   border-radius: 1rem;
   background: var(--box-color);
 }
@@ -142,38 +179,84 @@ input {
   text-align: center;
 }
 
-/* Outline whichever textbox is being used */
-input:focus,
+/* Thicken the border or line of whichever textbox is being used. A shadow is
+   used so that nothing moves when it changes. */
 .text-box:focus-within {
-  outline: 1px solid var(--accent-color);
-  border-color: var(--accent-color);
+  box-shadow: 0 0 0 1px var(--border-color);
 }
 
-/* Buttons */
+input:focus {
+  outline: none;
+  box-shadow: 0 1px 0 var(--border-color);
+}
+
+/* Buttons: white pills that fill with black when pointed at, and shrink
+   slightly while pressed */
 button {
-  padding: 0.25rem 1.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  padding: 0 1.6rem;
+  border: 2px solid var(--border-color);
+  border-radius: 999px;
   background: var(--button-color);
-  color: inherit;
+  color: var(--button-text-color);
   font: inherit;
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s,
+    transform 0.15s;
 }
 
 button:hover:enabled {
   background: var(--button-hover-color);
-  border-color: var(--accent-color);
+  color: var(--button-hover-text-color);
+}
+
+button:active:enabled {
+  transform: scale(0.95);
 }
 
 button:focus-visible {
-  outline: 2px solid var(--accent-color);
+  outline: 2px solid var(--border-color);
+  outline-offset: 2px;
 }
 
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
+  cursor: default;
 }
 
+/* The main action of a screen: a solid black pill */
+.main-button {
+  border-color: var(--main-button-color);
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}
+
+.main-button:hover:enabled {
+  border-color: var(--main-button-hover-color);
+  background: var(--main-button-hover-color);
+  color: var(--main-button-text-color);
+}
+
+/* Circular buttons that hold an icon instead of text */
 .icon-button {
-  padding: 0.25rem 0.6rem;
+  width: 2.25rem;
+  padding: 0;
+}
+
+/* Icons: rounded lines in the same color as the button's text */
+.icon {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Messages about inputs that need to be fixed. Each one is on its own line. */
@@ -192,7 +275,7 @@ button:disabled {
 .bottom-row {
   display: flex;
   align-items: center;
-  min-height: 30px;
+  min-height: 46px;
 }
 
 .send-row {
@@ -212,19 +295,19 @@ button:disabled {
   left: 1.25rem;
   display: flex;
   align-items: center;
-  height: 30px;
+  height: 46px;
   background: var(--window-color);
-  font-size: 15px;
+  font-size: 22.8px;
 }
 
 #zoom-control button {
-  width: 30px;
-  height: 30px;
+  width: 46px;
+  height: 46px;
   padding: 0;
-  border-radius: 5px;
+  border-width: 1px;
 }
 
 #zoom-label {
-  width: 52px;
+  width: 80px;
   text-align: center;
 }
