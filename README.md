@@ -9,3 +9,7 @@ This is a desktop app for helping people memorize sentences or large chunks of t
 ### Requirements
 
 ## Usage
+
+## AI Disclaimer
+
+This application was developed using Claude. Claude performed code creation and some testing, and I reviewed the code and comments and performed my own tests to confirm the program functions and looks the way I intend.

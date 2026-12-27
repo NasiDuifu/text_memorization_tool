@@ -1,0 +1,11 @@
+# Python's temporary cache files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Files made when building a standalone app
+build/
+dist/

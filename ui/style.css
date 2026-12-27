@@ -5,10 +5,14 @@
  * at 100% zoom). Sizes in "px" always stay the same.
  */
 
-/* The app's font, which can be any weight from 200 (thin) to 1000 (thick). It is
-   used for every character except the underscore (U+5F), because Nunito leaves
-   gaps between underscores. Blanks use the next font (Segoe UI) instead, so
-   they look like solid lines. */
+/* The fonts that the user can choose from. Each one can be any weight in its
+   range, from thin to thick.
+     - "unicode-range" is every character except the underscore (U+5F), because
+       some fonts leave gaps between underscores. Blanks use the fonts in
+       "--blank-fonts" instead, so they look like solid lines.
+     - "size-adjust" enlarges fonts that look smaller than the others.
+     - The overrides give every font the same line height as Nunito, so that
+       nothing moves up or down when the font changes. */
 @font-face {
   font-family: "Nunito";
   src: url("fonts/Nunito.ttf") format("truetype");
@@ -16,20 +20,229 @@
   unicode-range: U+0-5E, U+60-10FFFF;
 }
 
-/* Every color used in the app. A color theme only needs to change these. */
+@font-face {
+  font-family: "Quicksand";
+  src: url("fonts/Quicksand.ttf") format("truetype");
+  font-weight: 300 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/Fredoka.ttf") format("truetype");
+  font-weight: 300 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Lexend";
+  src: url("fonts/Lexend.ttf") format("truetype");
+  font-weight: 100 900;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+  font-weight: 200 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("fonts/OpenSans.ttf") format("truetype");
+  font-weight: 300 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("fonts/Lora.ttf") format("truetype");
+  font-weight: 400 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("fonts/EBGaramond.ttf") format("truetype");
+  font-weight: 400 800;
+  size-adjust: 112%;
+  ascent-override: 90.3%;
+  descent-override: 31.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/Caveat.ttf") format("truetype");
+  font-weight: 400 700;
+  size-adjust: 120%;
+  ascent-override: 84.2%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono.ttf") format("truetype");
+  font-weight: 100 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+/* The fonts used for blanks, and for characters that the chosen font doesn't have.
+   The first one that's installed is used: Segoe UI on Windows, Arial on Mac, and
+   usually one of the others on Linux. */
 :root {
-  --window-color: #ffffff;
-  --text-color: #111111;
-  --box-color: #ffffff;
-  --border-color: #111111;
-  --button-color: #ffffff;
-  --button-text-color: #111111;
-  --button-hover-color: #111111;
-  --button-hover-text-color: #ffffff;
-  --main-button-color: #111111;
-  --main-button-text-color: #ffffff;
-  --main-button-hover-color: #444444;
+  --blank-fonts: "Segoe UI", Arial, "Liberation Sans", "DejaVu Sans", "Noto Sans",
+    sans-serif;
+}
+
+/* The name of each font, for the whole app and for the cards in the Font menu.
+   The names of installed fonts are set in app.js. */
+[data-font="nunito"] { --font: "Nunito"; }
+[data-font="quicksand"] { --font: "Quicksand"; }
+[data-font="fredoka"] { --font: "Fredoka"; }
+[data-font="lexend"] { --font: "Lexend"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="open-sans"] { --font: "Open Sans"; }
+[data-font="lora"] { --font: "Lora"; }
+[data-font="eb-garamond"] { --font: "EB Garamond"; }
+[data-font="caveat"] { --font: "Caveat"; }
+[data-font="jetbrains-mono"] { --font: "JetBrains Mono"; }
+
+/* The colors that make up a theme. Declaring them as colors allows them to fade
+   smoothly when the theme changes. */
+@property --background-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --main-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #111111;
+}
+
+@property --problem-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b3261e;
+}
+
+/* Themes. The background color is used for backgrounds and fills, the main color
+   for text and borders, and the problem color for error messages. To add a
+   theme, add its colors here and a card for it in index.html. */
+:root,
+[data-theme="light"] {
+  --background-color: #ffffff;
+  --main-color: #111111;
   --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background-color: #161616;
+  --main-color: #f2f2f2;
+  --problem-color: #ff8a80;
+  color-scheme: dark;
+}
+
+[data-theme="soft-dark"] {
+  --background-color: #161616;
+  --main-color: #bdbdbd;
+  --problem-color: #ff8a80;
+  color-scheme: dark;
+}
+
+[data-theme="blue"] {
+  --background-color: #e3f0fb;
+  --main-color: #12406b;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="green"] {
+  --background-color: #e4f3e6;
+  --main-color: #1d4d2b;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="purple"] {
+  --background-color: #efe8fa;
+  --main-color: #46287a;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="pink"] {
+  --background-color: #fce8ef;
+  --main-color: #7a1f45;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="red"] {
+  --background-color: #fde6e4;
+  --main-color: #8a1414;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="orange"] {
+  --background-color: #fdebdd;
+  --main-color: #7a3410;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="yellow"] {
+  --background-color: #fbf3d9;
+  --main-color: #5c4409;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+/* What each of the theme's colors is used for */
+:root {
+  --window-color: var(--background-color);
+  --text-color: var(--main-color);
+  --box-color: var(--background-color);
+  --border-color: var(--main-color);
+  --button-color: var(--background-color);
+  --button-text-color: var(--main-color);
+  --button-hover-color: var(--main-color);
+  --button-hover-text-color: var(--background-color);
+  --main-button-color: var(--main-color);
+  --main-button-text-color: var(--background-color);
+  --main-button-hover-color: color-mix(
+    in srgb, var(--main-color) 80%, var(--background-color)
+  );
+  transition: --background-color 0.3s, --main-color 0.3s, --problem-color 0.3s;
 }
 
 /* Text size of the labels, small textboxes, and buttons. This is 22.8 pixels
@@ -49,7 +262,7 @@ body {
   overflow: hidden;
   background: var(--window-color);
   color: var(--text-color);
-  font-family: "Nunito", "Segoe UI", sans-serif;
+  font-family: var(--font), var(--blank-fonts);
 }
 
 /* Screens: everything is stacked in a column that fills the window. If it
@@ -75,7 +288,7 @@ body {
 label,
 #round-label,
 #zoom-label,
-#problems {
+.problems {
   font-weight: 600;
 }
 
@@ -91,8 +304,10 @@ label,
   gap: 0.5rem;
 }
 
+/* The seed is in the same row as the menu button, so it's at least as tall */
 .seed-field {
   justify-content: flex-end;
+  min-height: 2.25rem;
 }
 
 .rounds-field {
@@ -110,6 +325,20 @@ input {
   font: inherit;
   font-size: var(--label-size);
   text-align: center;
+}
+
+/* The round number looks like the label that it's in, but underlined. It's just
+   wide enough for the last round's number, so the arrow buttons don't move when
+   the round changes. The number of digits and the width of the widest one are set
+   in app.js. The extra pixels leave room for the typing cursor. */
+#round-label {
+  white-space: nowrap;
+}
+
+#round-input {
+  width: calc(var(--round-digits, 1) * var(--digit-width, 0.6em) + 3px);
+  padding: 0;
+  font-weight: 600;
 }
 
 /* Large rounded boxes: the input text box takes up all of the space left in the
@@ -134,9 +363,12 @@ input {
   margin: auto 0;
 }
 
-/* Keep a gap above and below the round text box when it's at its tallest */
+/* Put the arrow buttons and round label in line with the menu button, which is
+   closer to the corner than the rest of the screen, and leave room for it on
+   the left. The bottom margin keeps a gap above the round text box when it's at
+   its tallest. */
 #memorization-screen .field {
-  margin-bottom: 1rem;
+  margin: -0.75rem 0 1.75rem 2.5rem;
 }
 
 .exit-row {
@@ -260,14 +492,14 @@ button:disabled {
 }
 
 /* Messages about inputs that need to be fixed. Each one is on its own line. */
-#problems {
+.problems {
   margin-top: 0.5rem;
   color: var(--problem-color);
   text-align: center;
   white-space: pre-line;
 }
 
-#problems:empty {
+.problems:empty {
   display: none;
 }
 
@@ -285,6 +517,61 @@ button:disabled {
 
 .exit-row {
   justify-content: flex-end;
+}
+
+/* Menu: sits on top of both screens, so opening it doesn't move anything */
+#menu {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  display: flex;
+}
+
+/* Menu button icon: three rows with a line in the center of each one */
+.menu-icon {
+  display: grid;
+  grid-template-rows: repeat(3, 0.36rem);
+  place-items: center;
+}
+
+.menu-icon span {
+  width: 1.05rem;
+  height: 0.16rem;
+  border-radius: 999px;
+  background: currentColor;
+  transition: width 0.25s ease, height 0.25s ease;
+}
+
+/* While the menu is open, each line shrinks toward its center into a dot */
+#menu.open .menu-icon span {
+  width: 0.26rem;
+  height: 0.26rem;
+}
+
+/* Dropdown: stacks the options below the menu button. While it's closed, it's
+   invisible, can't be clicked, and sits slightly higher so it can slide down. */
+#menu-options {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+#menu.open #menu-options {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+#menu-options button {
+  white-space: nowrap;
 }
 
 /* Zoom control: stays the same size at every zoom level, so its buttons don't
@@ -310,4 +597,460 @@ button:disabled {
 #zoom-label {
   width: 80px;
   text-align: center;
+}
+
+/* Hide buttons that aren't being used */
+button[hidden] {
+  display: none;
+}
+
+/* Windows that open on top of the main window: UI Settings, Create or Edit
+   Theme, and the delete confirmation. They never get wider than the main
+   window. */
+dialog {
+  width: min(28rem, 100vw - 2.5rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 3.8px solid var(--border-color);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+#settings-dialog {
+  width: min(39rem, 100vw - 2.5rem);
+}
+
+/* Dim everything behind the window */
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Fade in the window and the dimming when they open */
+dialog[open],
+dialog[open]::backdrop {
+  animation: fade-in 0.2s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Contents of a window: the title stays in place, and everything below it
+   scrolls if it doesn't fit */
+.dialog-window {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2.5rem);
+  container-type: inline-size;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+.dialog-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.dialog-body {
+  min-height: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+.dialog-body p {
+  margin: 0;
+}
+
+/* Let long theme names continue on the next line, even without any spaces */
+.dialog-header h1,
+.problems {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Bottom row of buttons: the last one is always on the right */
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.dialog-buttons button:last-child {
+  margin-left: auto;
+}
+
+/* Name and colors in the Create or Edit Theme window. The textbox and circle
+   have set widths, so they line up between the rows. */
+.theme-field {
+  display: grid;
+  grid-template-columns: 1fr 7.5rem 2rem;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.theme-field input {
+  width: 100%;
+}
+
+.color-circle {
+  height: 2rem;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+}
+
+/* When zoomed in too far to fit side by side, each label goes above its textbox */
+@container (max-width: 24rem) {
+  .theme-field {
+    grid-template-columns: 1fr 2rem;
+  }
+
+  .theme-field label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tabs on the left, and the selected tab's menu on the right, which scrolls if
+   it doesn't fit */
+.settings-body {
+  display: flex;
+  min-height: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  padding-right: 1rem;
+}
+
+/* Tabs are plain text. They're faded until they're selected or pointed at. */
+.settings-tabs button,
+.settings-tabs button:hover:enabled {
+  justify-content: flex-start;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background: none;
+  color: var(--text-color);
+}
+
+.settings-tabs button {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.settings-tabs button:hover,
+.settings-tabs button[aria-selected="true"] {
+  opacity: 1;
+}
+
+.settings-tabs button[aria-selected="true"] {
+  font-weight: 700;
+}
+
+/* Shortcuts to the sections of the selected tab's menu, indented below it */
+.settings-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 0.6rem;
+}
+
+.settings-shortcuts[hidden] {
+  display: none;
+}
+
+.settings-shortcuts button {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.settings-menu {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.4rem 0.2rem 1rem;
+  overflow-y: auto;
+  border-left: 2px solid var(--border-color);
+}
+
+/* Sections of a menu */
+.settings-menu h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.settings-menu section + section {
+  margin-top: 1rem;
+}
+
+.settings-menu[hidden] {
+  display: none;
+}
+
+/* When zoomed in too far to fit side by side, the tabs go above the menu */
+@container (max-width: 24rem) {
+  .settings-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .settings-tabs {
+    padding: 0 0 1rem;
+  }
+
+  .settings-menu {
+    flex: none;
+    padding: 1rem 0 0.2rem;
+    overflow: visible;
+    border-top: 2px solid var(--border-color);
+    border-left: none;
+  }
+}
+
+/* Theme cards: each one is shown in its own theme's colors */
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
+  gap: 0.65rem;
+}
+
+.theme-card,
+.theme-card:hover:enabled {
+  border-color: var(--main-color);
+  background: var(--background-color);
+  color: var(--main-color);
+}
+
+.theme-card {
+  display: block;
+  height: auto;
+  padding: 0.35rem 0.5rem 0.5rem;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+}
+
+/* Lift the card that's pointed at, and shrink it slightly while it's pressed */
+.theme-card:hover:enabled,
+.font-card:hover:enabled {
+  transform: translateY(-0.15rem);
+}
+
+.theme-card:active:enabled,
+.font-card:active:enabled {
+  transform: scale(0.95);
+}
+
+/* Name in the top left, and the check mark in the top right */
+.theme-name,
+.font-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Only the current theme's and font's cards have a check mark and a thicker border. Its
+   padding is smaller by the same amount, so its contents don't move. */
+.theme-card .icon,
+.font-card .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  visibility: hidden;
+}
+
+.theme-card[aria-pressed="true"] .icon,
+.font-card[aria-pressed="true"] .icon {
+  visibility: visible;
+}
+
+.theme-card[aria-pressed="true"] {
+  padding: calc(0.35rem - 1.8px) calc(0.5rem - 1.8px) calc(0.5rem - 1.8px);
+  border-width: 3.8px;
+}
+
+/* Small version of the main textbox, with a full line of text and a third of
+   a line. The lines are drawn as borders, because borders always have the same
+   thickness on the screen, while thin boxes can be rounded differently. */
+.theme-preview {
+  display: block;
+  padding: 0.5rem 0.5rem 0.6rem;
+  border: 2px solid var(--main-color);
+  border-radius: 0.5rem;
+}
+
+.theme-preview span {
+  display: block;
+  border-top: 0.16rem solid var(--main-color);
+}
+
+.theme-preview span + span {
+  width: calc(100% / 3);
+  margin-top: 0.4rem;
+}
+
+/* Custom theme cards: the edit button is on top of the card's top right corner,
+   so the check mark goes next to the name instead. The name is slightly smaller
+   than a default theme's, so that it all fits. */
+.custom-theme {
+  position: relative;
+  transition: transform 0.15s;
+}
+
+.custom-theme .theme-card {
+  width: 100%;
+}
+
+.custom-theme .theme-name {
+  justify-content: flex-start;
+  gap: 0.1rem;
+  padding-right: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.4rem;
+}
+
+.custom-theme .theme-name .icon {
+  flex-shrink: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.theme-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Lift or shrink the whole card, so the edit button moves with it */
+.custom-theme:hover {
+  transform: translateY(-0.15rem);
+}
+
+.custom-theme:has(.theme-card:active) {
+  transform: scale(0.95);
+}
+
+.custom-theme .theme-card:hover:enabled,
+.custom-theme .theme-card:active:enabled {
+  transform: none;
+}
+
+/* Edit button: in the colors of the theme it edits */
+.edit-theme-button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-color: var(--main-color);
+  background: var(--background-color);
+  color: var(--main-color);
+}
+
+.edit-theme-button:hover:enabled {
+  background: var(--main-color);
+  color: var(--background-color);
+}
+
+/* Button for adding a theme: centered in the space of the next card */
+#add-theme-button {
+  align-self: center;
+  margin: 0.5rem 0;
+}
+
+/* Font cards: one on each row, with the font's name and the alphabet */
+.font-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.font-card,
+.font-card:hover:enabled {
+  border-color: var(--border-color);
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+.font-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border-radius: 0.8rem;
+  font-family: var(--font), var(--blank-fonts);
+  font-size: 1.1rem;
+  text-align: left;
+}
+
+.font-card[aria-pressed="true"] {
+  padding: calc(0.35rem - 1.8px) calc(0.6rem - 1.8px) calc(0.5rem - 1.8px);
+  border-width: 3.8px;
+}
+
+/* Long font names continue on the next line when zoomed in */
+.font-name {
+  white-space: normal;
+}
+
+.font-name .icon {
+  flex-shrink: 0;
+}
+
+/* The alphabet is always on one line. "--fit-size" is the largest size that fits,
+   which is calculated in app.js. */
+.font-sample {
+  display: block;
+  height: 1.5rem;
+  overflow: hidden;
+  font-size: min(1rem, var(--fit-size, 1rem));
+  font-weight: 400;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+/* Hide the alphabet of an installed font until the font has loaded */
+.font-loading .font-sample {
+  visibility: hidden;
+}
+
+/* Search line for the installed fonts */
+.font-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.font-search input {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Message shown when there are no installed fonts to show */
+#font-message {
+  margin: 0;
+}
+
+#font-message:empty {
+  display: none;
 }

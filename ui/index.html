@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-font="nunito">
 <head>
   <meta charset="utf-8">
   <title>Text Memorization Tool</title>
@@ -29,7 +29,7 @@
     </div>
 
     <!-- Messages about inputs that need to be fixed (hidden when empty) -->
-    <div id="problems" role="alert"></div>
+    <div id="problems" class="problems" role="alert"></div>
 
     <!-- Send button (below the number of rounds) -->
     <div class="bottom-row send-row">
@@ -40,12 +40,16 @@
   <!-- Memorization screen: where the user steps through the rounds -->
   <main id="memorization-screen" class="screen" hidden>
 
-    <!-- Round label and arrow buttons (top left) -->
+    <!-- Round label and arrow buttons (top left, next to the menu button) -->
     <div class="field">
       <button id="previous-button" class="icon-button" type="button" aria-label="Previous round">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 L8.5 12 L14.5 18"/></svg>
       </button>
-      <span id="round-label" aria-live="polite"></span>
+      <!-- "Round 2/10", where the first number is a textbox -->
+      <span id="round-label">
+        <label for="round-input">Round</label>
+        <input id="round-input" type="text" inputmode="numeric" autocomplete="off"><span id="round-total"></span>
+      </span>
       <button id="next-button" class="icon-button" type="button" aria-label="Next round">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg>
       </button>
@@ -64,6 +68,24 @@
     </div>
   </main>
 
+  <!-- Menu (top left of both screens) -->
+  <div id="menu">
+
+    <!-- Menu button: three lines that become three dots while the menu is open -->
+    <button id="menu-button" class="icon-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu-options">
+      <span class="menu-icon" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+
+    <!-- Dropdown: each option is a button -->
+    <div id="menu-options">
+      <button id="ui-settings-button" type="button">UI Settings</button>
+    </div>
+  </div>
+
   <!-- Zoom control (bottom left of both screens) -->
   <div id="zoom-control">
     <button id="zoom-out-button" type="button" aria-label="Zoom out">
@@ -74,6 +96,361 @@
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
     </button>
   </div>
+
+  <!-- UI Settings window: opens on top of the main window, which is dimmed -->
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-window">
+
+      <!-- Title and close button -->
+      <div class="dialog-header">
+        <h1 id="settings-title">UI Settings</h1>
+        <button id="settings-close-button" class="icon-button" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+        </button>
+      </div>
+
+      <!-- Message shown if the settings can't be saved -->
+      <div id="settings-problems" class="problems" role="alert"></div>
+
+      <div class="settings-body">
+
+        <!-- Tabs: each one shows the menu named in its "aria-controls" -->
+        <div class="settings-tabs" role="tablist" aria-label="Settings">
+          <button id="themes-tab" type="button" role="tab" aria-selected="true" aria-controls="themes-menu">Themes</button>
+
+          <!-- Shortcuts to the sections of the Themes menu -->
+          <div class="settings-shortcuts" data-tab="themes-tab">
+            <button type="button" data-section="default-themes">Default Themes</button>
+            <button type="button" data-section="custom-themes">Custom Themes</button>
+          </div>
+
+          <button id="font-tab" type="button" role="tab" aria-selected="false" aria-controls="font-menu">Font</button>
+
+          <!-- Shortcuts to the sections of the Font menu -->
+          <div class="settings-shortcuts" data-tab="font-tab" hidden>
+            <button type="button" data-section="default-fonts">Default Fonts</button>
+            <button type="button" data-section="installed-fonts">Installed Fonts</button>
+          </div>
+        </div>
+
+        <!-- Themes menu: the colors of each "data-theme" are in style.css. Each
+             card has the theme's name, and a small text box with two lines that
+             shows what the theme looks like. -->
+        <div id="themes-menu" class="settings-menu" role="tabpanel" aria-labelledby="themes-tab">
+          <section id="default-themes">
+            <h2>Default Themes</h2>
+            <div class="theme-cards">
+              <button class="theme-card" type="button" data-theme="light" aria-pressed="false">
+                <span class="theme-name">
+                  Light
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="dark" aria-pressed="false">
+                <span class="theme-name">
+                  Dark
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="soft-dark" aria-pressed="false">
+                <span class="theme-name">
+                  Soft Dark
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="blue" aria-pressed="false">
+                <span class="theme-name">
+                  Blue
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="green" aria-pressed="false">
+                <span class="theme-name">
+                  Green
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="purple" aria-pressed="false">
+                <span class="theme-name">
+                  Purple
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="pink" aria-pressed="false">
+                <span class="theme-name">
+                  Pink
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="red" aria-pressed="false">
+                <span class="theme-name">
+                  Red
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="orange" aria-pressed="false">
+                <span class="theme-name">
+                  Orange
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <button class="theme-card" type="button" data-theme="yellow" aria-pressed="false">
+                <span class="theme-name">
+                  Yellow
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="theme-preview" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Custom themes: their cards are added by app.js, before the + button -->
+          <section id="custom-themes">
+            <h2>Custom Themes</h2>
+            <div class="theme-cards">
+              <button id="add-theme-button" class="icon-button" type="button" aria-label="Create theme">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Font menu: the font of each "data-font" is in style.css. Each card has
+             the font's name, and the alphabet written in that font. -->
+        <div id="font-menu" class="settings-menu" role="tabpanel" aria-labelledby="font-tab" hidden>
+          <section id="default-fonts">
+            <h2>Default Fonts</h2>
+            <div class="font-cards">
+              <button class="font-card" type="button" data-font="nunito" aria-pressed="false">
+                <span class="font-name">
+                  Nunito
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="quicksand" aria-pressed="false">
+                <span class="font-name">
+                  Quicksand
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="fredoka" aria-pressed="false">
+                <span class="font-name">
+                  Fredoka
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="lexend" aria-pressed="false">
+                <span class="font-name">
+                  Lexend
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="atkinson" aria-pressed="false">
+                <span class="font-name">
+                  Atkinson Hyperlegible Next
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="open-sans" aria-pressed="false">
+                <span class="font-name">
+                  Open Sans
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="lora" aria-pressed="false">
+                <span class="font-name">
+                  Lora
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="eb-garamond" aria-pressed="false">
+                <span class="font-name">
+                  EB Garamond
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="caveat" aria-pressed="false">
+                <span class="font-name">
+                  Caveat
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+              <button class="font-card" type="button" data-font="jetbrains-mono" aria-pressed="false">
+                <span class="font-name">
+                  JetBrains Mono
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                </span>
+                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Installed fonts: their cards are added by app.js -->
+          <section id="installed-fonts">
+            <h2>Installed Fonts</h2>
+            <div class="font-search">
+              <label for="font-search-input">Search</label>
+              <input id="font-search-input" type="text" spellcheck="false" autocomplete="off">
+            </div>
+            <p id="font-message" role="status"></p>
+            <div id="installed-font-cards" class="font-cards"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Card for a custom theme, which app.js copies for each one. It's the same
+       as a default theme's card, but with an edit button on top of it. -->
+  <template id="custom-theme-template">
+    <div class="custom-theme">
+      <button class="theme-card" type="button" aria-pressed="false">
+        <span class="theme-name">
+          <span class="theme-name-text"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+        </span>
+        <span class="theme-preview" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <button class="edit-theme-button icon-button" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 L5.5 15 L15.5 5 L19 8.5 L9 18.5 Z M13 7.5 L16.5 11"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <!-- Card for an installed font, which app.js copies for each one. The alphabet
+       is hidden until its font has loaded. -->
+  <template id="installed-font-template">
+    <button class="font-card font-loading" type="button" aria-pressed="false">
+      <span class="font-name">
+        <span class="font-name-text"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+      </span>
+      <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+    </button>
+  </template>
+
+  <!-- Create Theme window, which is also used as the Edit Theme window -->
+  <dialog id="theme-dialog" aria-labelledby="theme-dialog-title">
+    <form id="theme-form" class="dialog-window" novalidate>
+      <div class="dialog-header">
+        <h1 id="theme-dialog-title"></h1>
+        <button id="theme-close-button" class="icon-button" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+        </button>
+      </div>
+
+      <!-- Name, and colors: each color has a circle that shows the last valid
+           color entered -->
+      <div class="dialog-body">
+        <div class="theme-field">
+          <label for="name-input">Name</label>
+          <input id="name-input" type="text" maxlength="20" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="theme-field">
+          <label for="background-input">Background and Fills</label>
+          <input id="background-input" type="text" spellcheck="false" autocomplete="off">
+          <span class="color-circle" aria-hidden="true"></span>
+        </div>
+        <div class="theme-field">
+          <label for="main-input">Borders and Text</label>
+          <input id="main-input" type="text" spellcheck="false" autocomplete="off">
+          <span class="color-circle" aria-hidden="true"></span>
+        </div>
+        <div id="theme-problems" class="problems" role="alert"></div>
+
+        <!-- Delete button (only when editing), and Create Theme or Apply Changes -->
+        <div class="dialog-buttons">
+          <button id="delete-theme-button" class="icon-button" type="button" aria-label="Delete theme">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 H19 M9.5 7 V4.5 H14.5 V7 M7 7 L8 19.5 H16 L17 7 M10.5 11 V15.5 M13.5 11 V15.5"/></svg>
+          </button>
+          <button id="theme-submit-button" class="main-button" type="submit"></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Warns the user that a blank name will be replaced -->
+  <dialog id="blank-name-dialog" aria-labelledby="blank-name-title">
+    <div class="dialog-window">
+      <div class="dialog-header">
+        <h1 id="blank-name-title"></h1>
+      </div>
+      <div class="dialog-body">
+        <p>The name is blank, so this name will be used.</p>
+        <div class="dialog-buttons">
+          <button id="blank-name-cancel-button" type="button">Cancel</button>
+          <button id="blank-name-continue-button" class="main-button" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Asks the user to confirm before deleting a custom theme -->
+  <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <div class="dialog-window">
+      <div class="dialog-header">
+        <h1 id="delete-dialog-title"></h1>
+      </div>
+      <div class="dialog-body">
+        <p>This can't be undone.</p>
+        <div class="dialog-buttons">
+          <button id="delete-cancel-button" type="button">Cancel</button>
+          <button id="delete-confirm-button" class="main-button" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

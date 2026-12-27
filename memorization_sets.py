@@ -50,6 +50,14 @@ def find_removable_indices(words):
     return [i for i, word in enumerate(words) if split_punctuation(word)[1]]
 
 
+# Counts the words in a chunk of text. Numbers count as words, but punctuation
+# on its own (like "—") doesn't. For example, "I have 23 apples" has 4 words.
+# Input:  text (str) - the text to count the words of.
+# Output: int - the number of words.
+def count_words(text):
+    return len(find_removable_indices(split_into_words(text)))
+
+
 # Creates a random order in which words will be removed, using a seed so the
 # same seed always gives the same order.
 # Inputs: removable_indices (list[int]) - the indices of the words that can be
@@ -83,8 +91,10 @@ def build_round(words, removed_indices, blank=BLANK):
 # Builds a full memorization set: one version of the text per round, with
 # more words removed each round until the final round has none left.
 # Inputs: text (str) - the chunk of text to memorize.
-#         num_rounds (int) - the number of rounds that remove words (must be
-#             >= 1). Round 0 is added on top of these.
+#         num_rounds (int) - the number of rounds that remove words. Must be at
+#             least 1, and at most the number of words in the text, so that
+#             every round has a new word to remove. Round 0 is added on top of
+#             these.
 #         seed (int) - the seed used to randomize which words are removed.
 # Output: list[str] - the text for each round, in order, with num_rounds + 1
 #         entries. Entry 0 is Round 0 (the full text, nothing removed) and the
@@ -92,6 +102,10 @@ def build_round(words, removed_indices, blank=BLANK):
 def build_memorization_set(text, num_rounds, seed=DEFAULT_SEED):
     if num_rounds < 1:
         raise ValueError("The number of rounds must be at least 1.")
+    if num_rounds > count_words(text):
+        raise ValueError(
+            "The number of rounds can't be more than the number of words."
+        )
 
     words = split_into_words(text)
     removal_order = generate_removal_order(find_removable_indices(words), seed)
@@ -115,17 +129,26 @@ def build_memorization_set(text, num_rounds, seed=DEFAULT_SEED):
 # Inputs: none (reads from the terminal).
 # Outputs: none (prints to the terminal).
 def main():
-    text = input("Enter the text to memorize: ")
+    # Keep asking until the user gives text with at least one word
+    while True:
+        text = input("Enter the text to memorize: ")
+        num_words = count_words(text)
+        if num_words >= 1:
+            break
+        print("Please enter some text to memorize.")
 
     # Keep asking until the user gives a valid whole number of rounds
     while True:
         try:
             num_rounds = int(input("Enter the number of rounds: "))
-            if num_rounds >= 1:
+            if 1 <= num_rounds <= num_words:
                 break
         except ValueError:
             pass
-        print("Please enter a whole number of 1 or more.")
+        print(
+            "Please enter a whole number from 1 to the number of words in the "
+            f"text ({num_words})."
+        )
 
     # Print each round with a heading, starting from Round 0 (the full text)
     for round_number, round_text in enumerate(
