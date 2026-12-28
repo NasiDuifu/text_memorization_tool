@@ -251,13 +251,22 @@
   --label-size: 1.1875rem;
 }
 
+/* Sizes that are used in more than one place: the sidebar's width is set in app.js,
+   and the bottom row fits both its buttons and the zoom control (46 pixels) */
+:root {
+  --sidebar-width: 0px;
+  --bottom-row-height: max(2.25rem, 46px);
+}
+
 /* Make sizes include padding and borders */
 * {
   box-sizing: border-box;
 }
 
-/* Window */
+/* Window: the sidebar is on the left, and the current screen fills the rest */
 body {
+  display: flex;
+  height: 100vh;
   margin: 0;
   overflow: hidden;
   background: var(--window-color);
@@ -265,13 +274,245 @@ body {
   font-family: var(--font), var(--blank-fonts);
 }
 
-/* Screens: everything is stacked in a column that fills the window. If it
-   can't all fit (a small window that is zoomed in far), the screen scrolls. */
-.screen {
+/* Sidebar: it has no width while it's closed, so the screen fills the window. The
+   screen gets narrower as the sidebar opens. */
+#sidebar {
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: width 0.2s ease, visibility 0.2s;
+}
+
+.sidebar-open #sidebar {
+  width: var(--sidebar-width);
+  visibility: visible;
+}
+
+/* The contents always have the sidebar's full width, so that the text doesn't move
+   while it opens. The padding leaves room for the menu button above the list, and
+   the sidebar button below it. */
+.sidebar-content {
+  width: var(--sidebar-width);
+  height: 100%;
+  padding: 3.5rem min(0.75rem, 1.5vw) calc(var(--bottom-row-height) + 1rem);
+  border-right: 3.8px solid var(--border-color);
+}
+
+/* The list scrolls if it doesn't fit between the two buttons. The margin and padding
+   leave room for the outline of a card that's selected with the keyboard. */
+.sidebar-list {
+  height: 100%;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-content h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sidebar-content p {
+  margin: 0;
+}
+
+.sidebar-content section + section {
+  margin-top: 1.25rem;
+}
+
+/* Section names: plain text with an arrow, which points up while the list below is
+   showing, and down while it's hidden */
+.section-button,
+.section-button:hover:enabled {
+  display: inline-block;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background: none;
+  color: var(--text-color);
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.section-button .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: 0.1rem;
+  stroke-width: 3;
+  vertical-align: -0.1rem;
+  transition: transform 0.2s ease;
+}
+
+.section-button[aria-expanded="false"] .icon {
+  transform: rotate(180deg);
+}
+
+/* The list of a section slides closed. While it's hidden, its cards can't be selected
+   with the keyboard. The margin leaves room for a card's outline, like the padding of
+   the sidebar's list. */
+.section-list {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin: 0 -4px;
+  transition: grid-template-rows 0.2s ease, visibility 0.2s;
+}
+
+.section-contents {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+h2:has([aria-expanded="false"]) + .section-list {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+/* Cards for past texts and sessions: like the theme cards, but in the current
+   theme's colors */
+.sidebar-cards {
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.25rem 0 4px;
+}
+
+.sidebar-cards:empty {
+  display: none;
+}
+
+.past-text-card,
+.past-text-card:hover:enabled,
+.session-card,
+.session-card:hover:enabled {
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+.past-text-card,
+.session-card {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border-radius: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.past-text-card {
+  padding: 0.4rem 0.6rem;
+}
+
+.past-text-card:hover:enabled {
+  transform: translateY(-0.15rem);
+}
+
+.past-text-card:active:enabled {
+  transform: scale(0.95);
+}
+
+/* Each piece is on one line, which ends in "..." if it doesn't fit */
+.past-text-card span,
+.session-card span {
+  display: block;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card .session-name {
+  margin-bottom: 0.1rem;
+  padding-right: 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The area that can be dragged is wider than the sidebar's border, and centered on
+   it. It's only there while the sidebar is open and has room to be resized. */
+#sidebar-border {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-width) - 1.9px - 6px);
+  z-index: 1;
+  display: none;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.sidebar-open #sidebar-border.resizable {
+  display: block;
+}
+
+/* Thicken the border while it's pointed at or dragged */
+#sidebar-border::after {
+  content: "";
+  position: absolute;
+  inset: 0 2.5px;
+  background: var(--border-color);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#sidebar-border:hover::after,
+.sidebar-resizing #sidebar-border::after {
+  opacity: 1;
+}
+
+/* While dragging, make the sidebar follow the mouse without a delay, and don't
+   select any text */
+.sidebar-resizing {
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.sidebar-resizing #sidebar {
+  transition: none;
+}
+
+/* Sidebar button: directly below the menu button, and level with the bottom row */
+#sidebar-button {
+  position: fixed;
+  bottom: calc(0.5rem + (var(--bottom-row-height) - 2.25rem) / 2);
+  left: 0.5rem;
+  z-index: 1;
+}
+
+/* The left part of the icon fades in while the sidebar is open */
+.sidebar-icon-fill {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.sidebar-open .sidebar-icon-fill {
+  opacity: 1;
+}
+
+/* Screens: everything is stacked in a column that fills the space next to the
+   sidebar. If it can't all fit (a small window that is zoomed in far), the screen
+   scrolls. The scroll padding keeps a textbox that's selected with the keyboard
+   from ending up behind the bottom row. */
+.screen {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 1rem);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
   height: 100vh;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem 0;
   overflow-y: auto;
 }
 
@@ -297,9 +538,11 @@ label,
   font-size: var(--label-size);
 }
 
-/* Labels with a textbox or buttons next to them */
+/* Labels with a textbox or buttons next to them. They only go on separate lines
+   if there isn't enough space. */
 .field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -312,6 +555,7 @@ label,
 
 .rounds-field {
   justify-content: center;
+  text-align: center;
 }
 
 /* Small textboxes: a line to write on, like the blanks in the rounds */
@@ -368,7 +612,13 @@ input {
    the left. The bottom margin keeps a gap above the round text box when it's at
    its tallest. */
 #memorization-screen .field {
-  margin: -0.75rem 0 1.75rem 2.5rem;
+  margin: -0.75rem 0 1rem 2.5rem;
+  transition: margin 0.2s ease;
+}
+
+/* The menu button is above the sidebar while it's open, so it doesn't need room */
+.sidebar-open #memorization-screen .field {
+  margin-left: 0;
 }
 
 .exit-row {
@@ -377,6 +627,7 @@ input {
 
 /* The scrolling areas inside of the large boxes */
 #text-input,
+#edit-text-input,
 #round-scroller {
   display: block;
   width: 100%;
@@ -392,7 +643,8 @@ input {
   line-height: 1.4;
 }
 
-#text-input {
+#text-input,
+#edit-text-input {
   resize: none;
 }
 
@@ -503,20 +755,85 @@ button:disabled {
   display: none;
 }
 
-/* Bottom row of each screen: always tall enough for the zoom control */
+/* Bottom row of each screen: in line with the sidebar button, with the zoom
+   control on the right. It stays at the bottom of the window when the screen
+   scrolls, and covers what's behind it. The negative margins cover the screen's
+   padding as well. */
 .bottom-row {
-  display: flex;
+  --sidebar-button-space: 2rem;
+  position: sticky;
+  bottom: 0;
+  display: grid;
   align-items: center;
-  min-height: 46px;
+  min-height: calc(var(--bottom-row-height) + 0.5rem);
+  margin-right: -1.25rem;
+  margin-left: -1.25rem;
+  padding: 0 1.25rem 0.5rem;
+  background: var(--window-color);
 }
 
+/* The buttons on the right, which end with the zoom control */
+.bottom-right {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+/* The Start button is in the center, unless the buttons on the right need the space.
+   The first column always leaves room for the sidebar button. */
 .send-row {
-  justify-content: center;
+  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto minmax(max-content, 1fr);
   margin-top: 0.8rem;
 }
 
+#send-button {
+  grid-column: 2;
+}
+
+#save-session-button {
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+/* If the buttons don't fit side by side, the Save Session button goes above the
+   others. app.js adds this class. */
+.send-row.split {
+  row-gap: 0.5rem;
+}
+
+.split .bottom-right {
+  display: contents;
+}
+
+.split #save-session-button {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.split #send-button,
+.split #zoom-control {
+  grid-row: 2;
+}
+
+.split #zoom-control {
+  margin-left: 8px;
+}
+
+.screen:has(.split) {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 3.75rem);
+}
+
 .exit-row {
-  justify-content: flex-end;
+  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto auto;
+}
+
+/* The sidebar button is below the sidebar while it's open, so it doesn't need room */
+.sidebar-open .bottom-row {
+  --sidebar-button-space: 0px;
 }
 
 /* Menu: sits on top of both screens, so opening it doesn't move anything */
@@ -577,13 +894,11 @@ button:disabled {
 /* Zoom control: stays the same size at every zoom level, so its buttons don't
    move away from the mouse while zooming */
 #zoom-control {
-  position: fixed;
-  bottom: 1.25rem;
-  left: 1.25rem;
   display: flex;
+  grid-column: 3;
   align-items: center;
+  justify-self: end;
   height: 46px;
-  background: var(--window-color);
   font-size: 22.8px;
 }
 
@@ -690,6 +1005,51 @@ dialog[open]::backdrop {
 
 .dialog-buttons button:last-child {
   margin-left: auto;
+}
+
+/* Textboxes in the Save Session and Edit Session windows, with the button centered
+   below them */
+.session-field {
+  justify-content: center;
+  text-align: center;
+}
+
+.session-field + .session-field {
+  margin-top: 0.6rem;
+}
+
+.session-field input {
+  max-width: 100%;
+}
+
+.session-field .session-name-input {
+  width: 14rem;
+}
+
+#edit-session-dialog .text-box {
+  height: 8rem;
+  margin-bottom: 0;
+}
+
+.edit-session-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 8px;
+  margin-top: 1.25rem;
+}
+
+#edit-session-submit-button {
+  grid-column: 2;
+  padding: 0 1rem;
+}
+
+#delete-session-button {
+  justify-self: end;
+}
+
+#session-submit-button {
+  display: flex;
+  margin: 1.25rem auto 0;
 }
 
 /* Name and colors in the Create or Edit Theme window. The textbox and circle
@@ -911,7 +1271,8 @@ dialog[open]::backdrop {
 /* Custom theme cards: the edit button is on top of the card's top right corner,
    so the check mark goes next to the name instead. The name is slightly smaller
    than a default theme's, so that it all fits. */
-.custom-theme {
+.custom-theme,
+.session {
   position: relative;
   transition: transform 0.15s;
 }
@@ -940,21 +1301,26 @@ dialog[open]::backdrop {
 }
 
 /* Lift or shrink the whole card, so the edit button moves with it */
-.custom-theme:hover {
+.custom-theme:hover,
+.session:hover {
   transform: translateY(-0.15rem);
 }
 
-.custom-theme:has(.theme-card:active) {
+.custom-theme:has(.theme-card:active),
+.session:has(.session-card:active) {
   transform: scale(0.95);
 }
 
 .custom-theme .theme-card:hover:enabled,
-.custom-theme .theme-card:active:enabled {
+.custom-theme .theme-card:active:enabled,
+.session-card:active:enabled {
   transform: none;
 }
 
-/* Edit button: in the colors of the theme it edits */
-.edit-theme-button {
+/* Edit button: in the colors of the theme it edits, or the current theme's colors
+   for a session */
+.edit-theme-button,
+.edit-session-button {
   position: absolute;
   top: 0.3rem;
   right: 0.3rem;
@@ -965,7 +1331,8 @@ dialog[open]::backdrop {
   color: var(--main-color);
 }
 
-.edit-theme-button:hover:enabled {
+.edit-theme-button:hover:enabled,
+.edit-session-button:hover:enabled {
   background: var(--main-color);
   color: var(--background-color);
 }

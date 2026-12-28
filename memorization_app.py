@@ -8,8 +8,8 @@ a normal desktop window:
     - ui/app.js: what happens when the user clicks, types, or zooms.
 
 This file opens the window and does the work the page asks for, such as
-checking the user's inputs, building the rounds, saving the settings, and
-reading fonts.
+checking the user's inputs, building the rounds, saving the settings,
+sessions, and past texts, and reading fonts.
 """
 
 from pathlib import Path
@@ -17,6 +17,8 @@ from pathlib import Path
 import webview
 
 import installed_fonts
+import past_texts
+import sessions
 import settings
 from memorization_sets import DEFAULT_SEED, build_memorization_set, count_words
 
@@ -36,6 +38,31 @@ def parse_whole_number(value):
         return int(value)
     except ValueError:
         return None
+
+
+# Checks the user's inputs, and writes a message for each one that isn't valid.
+# Inputs: text (str) - the text to memorize.
+#         num_rounds (str) - what the user entered for the number of rounds.
+#         seed (str) - what the user entered for the seed.
+# Output: list[str] - messages saying what needs to be fixed. Empty if all of the
+#         inputs are valid.
+def find_input_problems(text, num_rounds, seed):
+    num_words = count_words(text)
+    num_rounds = parse_whole_number(num_rounds)
+
+    problems = []
+    if num_words == 0:
+        problems.append("Please enter some text to memorize.")
+    if num_rounds is None or num_rounds < 1:
+        problems.append("Number of rounds must be a whole number of 1 or more.")
+    elif num_words > 0 and num_rounds > num_words:
+        problems.append(
+            "Number of rounds can't be more than the number of words in the "
+            f"text ({num_words})."
+        )
+    if parse_whole_number(seed) is None:
+        problems.append("Seed must be a whole number.")
+    return problems
 
 
 # The functions that the page can call. In ui/app.js, these are available as
@@ -85,27 +112,70 @@ class PageApi:
     #         fixed, and "rounds" is a list with the text for each round. One
     #         of the two is always empty.
     def create_rounds(self, text, num_rounds, seed):
-        num_words = count_words(text)
-        num_rounds = parse_whole_number(num_rounds)
-        seed = parse_whole_number(seed)
-
-        # Collect a message for every input that isn't valid
-        problems = []
-        if num_words == 0:
-            problems.append("Please enter some text to memorize.")
-        if num_rounds is None or num_rounds < 1:
-            problems.append("Number of rounds must be a whole number of 1 or more.")
-        elif num_words > 0 and num_rounds > num_words:
-            problems.append(
-                "Number of rounds can't be more than the number of words in the "
-                f"text ({num_words})."
-            )
-        if seed is None:
-            problems.append("Seed must be a whole number.")
-
+        problems = find_input_problems(text, num_rounds, seed)
         if problems:
             return {"problems": problems, "rounds": []}
-        return {"problems": [], "rounds": build_memorization_set(text, num_rounds, seed)}
+
+        rounds = build_memorization_set(
+            text, parse_whole_number(num_rounds), parse_whole_number(seed)
+        )
+        return {"problems": [], "rounds": rounds}
+
+    # Checks the user's inputs without building the rounds.
+    # Inputs: the same as create_rounds.
+    # Output: list[str] - messages saying what needs to be fixed. Empty if all of
+    #         the inputs are valid.
+    def check_inputs(self, text, num_rounds, seed):
+        return find_input_problems(text, num_rounds, seed)
+
+    # Gets the texts that the user has used lately.
+    # Inputs: none.
+    # Output: list[str] - the texts, from the one used last to the oldest.
+    def get_past_texts(self):
+        return past_texts.load_past_texts()
+
+    # Saves a text that the user is starting to memorize.
+    # Input:  text (str) - the text.
+    # Output: list[str] or None - all of the saved texts, or None if this one
+    #         couldn't be saved.
+    def add_past_text(self, text):
+        return past_texts.add_past_text(text)
+
+    # Gets the sessions that the user has saved.
+    # Inputs: none.
+    # Output: list[dict] - the sessions, in the format described in sessions.py.
+    def get_sessions(self):
+        return sessions.load_sessions()
+
+    # Saves a new session, or the changes to one that was edited.
+    # Inputs: name (str) - the session's name.
+    #         text, num_rounds, seed (str) - the user's inputs, like in
+    #             create_rounds.
+    #         edited (dict or None) - what the session was before it was edited, or
+    #             None if it's new.
+    #         overwrite (bool) - whether to remove other sessions with the same
+    #             name.
+    # Output: list[dict] or None - all of the saved sessions, or None if this one
+    #         couldn't be saved.
+    def save_session(self, name, text, num_rounds, seed, edited, overwrite):
+        if find_input_problems(text, num_rounds, seed):
+            return None
+
+        # Convert the numbers first, so that " 04 " is saved as "4"
+        session = {
+            "name": name,
+            "text": text,
+            "num_rounds": str(parse_whole_number(num_rounds)),
+            "seed": str(parse_whole_number(seed)),
+        }
+        return sessions.save_session(session, edited, overwrite)
+
+    # Deletes a session.
+    # Input:  session (dict) - the session, in the format described in sessions.py.
+    # Output: list[dict] or None - the sessions that are left, or None if it
+    #         couldn't be deleted.
+    def delete_session(self, session):
+        return sessions.delete_session(session)
 
 
 # Creates the app's window. It appears once webview.start() is called.

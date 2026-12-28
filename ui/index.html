@@ -7,6 +7,50 @@
 </head>
 <body>
 
+  <!-- Sidebar (left of both screens): the user's saved sessions and past texts -->
+  <aside id="sidebar" aria-label="Sidebar">
+    <div class="sidebar-content">
+      <div class="sidebar-list">
+        <!-- Each section's name has an arrow, and clicking it hides or shows the list -->
+        <section>
+          <h2>
+            <button class="section-button" type="button" data-section="sessions" aria-expanded="true" aria-controls="sessions-list">
+              Sessions
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg>
+            </button>
+          </h2>
+          <div id="sessions-list" class="section-list">
+            <div class="section-contents">
+              <p id="no-sessions-message">Nothing saved yet.</p>
+
+              <!-- Cards of the saved sessions (added by app.js) -->
+              <div id="session-cards" class="sidebar-cards"></div>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2>
+            <button class="section-button" type="button" data-section="past-texts" aria-expanded="true" aria-controls="past-texts-list">
+              Past Text
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg>
+            </button>
+          </h2>
+          <div id="past-texts-list" class="section-list">
+            <div class="section-contents">
+              <p id="no-past-texts-message">Nothing saved yet.</p>
+
+              <!-- Cards of the texts used lately (added by app.js) -->
+              <div id="past-text-cards" class="sidebar-cards"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar's border, which can be dragged to resize it -->
+  <div id="sidebar-border"></div>
+
   <!-- Home screen: where the user enters the text, rounds, and seed -->
   <main id="home-screen" class="screen">
 
@@ -31,9 +75,25 @@
     <!-- Messages about inputs that need to be fixed (hidden when empty) -->
     <div id="problems" class="problems" role="alert"></div>
 
-    <!-- Send button (below the number of rounds) -->
+    <!-- Start button (below the number of rounds) -->
     <div class="bottom-row send-row">
-      <button id="send-button" class="main-button" type="button">Send</button>
+      <button id="send-button" class="main-button" type="button">Start</button>
+
+      <!-- Save Session button, next to the zoom control -->
+      <div class="bottom-right">
+        <button id="save-session-button" type="button">Save Session</button>
+
+        <!-- Zoom control (bottom right): app.js moves it to the screen being shown -->
+        <div id="zoom-control">
+          <button id="zoom-out-button" type="button" aria-label="Zoom out">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg>
+          </button>
+          <span id="zoom-label"></span>
+          <button id="zoom-in-button" type="button" aria-label="Zoom in">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -62,9 +122,11 @@
       </div>
     </div>
 
-    <!-- Exit button (bottom right) -->
+    <!-- Exit button (bottom right, next to the zoom control) -->
     <div class="bottom-row exit-row">
-      <button id="exit-button" type="button">Exit</button>
+      <div class="bottom-right">
+        <button id="exit-button" type="button">Exit</button>
+      </div>
     </div>
   </main>
 
@@ -86,16 +148,14 @@
     </div>
   </div>
 
-  <!-- Zoom control (bottom left of both screens) -->
-  <div id="zoom-control">
-    <button id="zoom-out-button" type="button" aria-label="Zoom out">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg>
-    </button>
-    <span id="zoom-label"></span>
-    <button id="zoom-in-button" type="button" aria-label="Zoom in">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
-    </button>
-  </div>
+  <!-- Sidebar button (bottom left of both screens, below the menu button). The
+       left part of its icon fills in while the sidebar is open. -->
+  <button id="sidebar-button" class="icon-button" type="button" aria-label="Sidebar" aria-expanded="false" aria-controls="sidebar">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path class="sidebar-icon-fill" d="M4 6 H10 V18 H4 Z"/>
+      <path d="M6 5 H18 Q20.5 5 20.5 7.5 V16.5 Q20.5 19 18 19 H6 Q3.5 19 3.5 16.5 V7.5 Q3.5 5 6 5 Z M10 5 V19"/>
+    </svg>
+  </button>
 
   <!-- UI Settings window: opens on top of the main window, which is dimmed -->
   <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -418,6 +478,101 @@
         </div>
       </div>
     </form>
+  </dialog>
+
+  <!-- Card for a past text, which app.js copies for each one -->
+  <template id="past-text-template">
+    <button class="past-text-card" type="button"><span></span></button>
+  </template>
+
+  <!-- Card for a saved session, which app.js copies for each one -->
+  <template id="session-template">
+    <div class="session">
+      <button class="session-card" type="button">
+        <span class="session-name"></span>
+        <span class="session-rounds"></span>
+        <span class="session-seed"></span>
+        <span class="session-text"></span>
+      </button>
+      <button class="edit-session-button icon-button" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 L5.5 15 L15.5 5 L19 8.5 L9 18.5 Z M13 7.5 L16.5 11"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <!-- Save Session window: asks for the session's name -->
+  <dialog id="session-dialog" aria-labelledby="session-dialog-title">
+    <form id="session-form" class="dialog-window" novalidate>
+      <div class="dialog-header">
+        <h1 id="session-dialog-title">Save Session</h1>
+        <button id="session-close-button" class="icon-button" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="field session-field">
+          <label for="session-name-input">Session Name:</label>
+          <input id="session-name-input" class="session-name-input" type="text" maxlength="100" spellcheck="false" autocomplete="off" autofocus>
+        </div>
+        <div id="session-problems" class="problems" role="alert"></div>
+        <button id="session-submit-button" class="main-button" type="submit">Save Session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Session window -->
+  <dialog id="edit-session-dialog" aria-labelledby="edit-session-title">
+    <form id="edit-session-form" class="dialog-window" novalidate>
+      <div class="dialog-header">
+        <h1 id="edit-session-title">Edit Session</h1>
+        <button id="edit-session-close-button" class="icon-button" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="field session-field">
+          <label for="edit-name-input">Session Name:</label>
+          <input id="edit-name-input" class="session-name-input" type="text" maxlength="100" spellcheck="false" autocomplete="off" autofocus>
+        </div>
+        <div class="field session-field">
+          <label for="edit-rounds-input">Number of Rounds:</label>
+          <input id="edit-rounds-input" type="text" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="field session-field">
+          <label for="edit-seed-input">Seed:</label>
+          <input id="edit-seed-input" type="text" inputmode="numeric" autocomplete="off">
+        </div>
+        <label for="edit-text-input">Input Text:</label>
+        <div class="text-box">
+          <textarea id="edit-text-input" spellcheck="false"></textarea>
+        </div>
+        <div id="edit-session-problems" class="problems" role="alert"></div>
+
+        <!-- Apply Changes in the center, and the delete button in the corner -->
+        <div class="edit-session-buttons">
+          <button id="edit-session-submit-button" class="main-button" type="submit">Apply Changes</button>
+          <button id="delete-session-button" class="icon-button" type="button" aria-label="Delete session">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 H19 M9.5 7 V4.5 H14.5 V7 M7 7 L8 19.5 H16 L17 7 M10.5 11 V15.5 M13.5 11 V15.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Warns the user that other sessions with the same name will be replaced -->
+  <dialog id="overwrite-dialog" aria-labelledby="overwrite-title">
+    <div class="dialog-window">
+      <div class="dialog-header">
+        <h1 id="overwrite-title"></h1>
+      </div>
+      <div class="dialog-body">
+        <p id="overwrite-message"></p>
+        <div class="dialog-buttons">
+          <button id="overwrite-cancel-button" type="button">Cancel</button>
+          <button id="overwrite-confirm-button" class="main-button" type="button">Overwrite</button>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <!-- Warns the user that a blank name will be replaced -->

@@ -9,6 +9,9 @@ The settings are stored as a dict with:
     - "custom_themes": a list of the user's themes. Each one is a dict with an
       "id" (like "custom-1"), a "name" (like "Custom 1"), and its "background"
       and "main" colors (like "#e3f0fb").
+    - "sidebar_width": the sidebar's width in pixels, or 0 for its smallest width.
+    - "hidden_sections": a list with the names of the sidebar's sections that are
+      hidden ("sessions" or "past-texts").
 """
 
 import json
@@ -21,6 +24,12 @@ SETTINGS_PATH = Path.home() / ".text_memorization_tool" / "settings.json"
 # The theme and font used when no valid settings have been saved
 DEFAULT_THEME = "light"
 DEFAULT_FONT = "nunito"
+
+# The sidebar's largest width, in pixels
+MAX_SIDEBAR_WIDTH = 700
+
+# The sidebar's sections that can be hidden
+SIDEBAR_SECTIONS = ("sessions", "past-texts")
 
 # What a valid color and a valid custom theme id look like
 COLOR_PATTERN = re.compile(r"#[0-9a-fA-F]{6}")
@@ -51,6 +60,17 @@ def clean_settings(settings):
     if not isinstance(font, str):
         font = DEFAULT_FONT
 
+    # True and False also count as whole numbers in Python, so check the exact type
+    sidebar_width = settings.get("sidebar_width")
+    if type(sidebar_width) is not int or not 0 <= sidebar_width <= MAX_SIDEBAR_WIDTH:
+        sidebar_width = 0
+
+    # Keep the hidden sections that exist
+    hidden = settings.get("hidden_sections")
+    if not isinstance(hidden, list):
+        hidden = []
+    hidden_sections = [section for section in SIDEBAR_SECTIONS if section in hidden]
+
     # Keep the custom themes that are complete, and that don't repeat an id
     saved_themes = settings.get("custom_themes")
     custom_themes = []
@@ -69,7 +89,13 @@ def clean_settings(settings):
                 {key: saved[key] for key in ("id", "name", "background", "main")}
             )
 
-    return {"theme": theme, "font": font, "custom_themes": custom_themes}
+    return {
+        "theme": theme,
+        "font": font,
+        "custom_themes": custom_themes,
+        "sidebar_width": sidebar_width,
+        "hidden_sections": hidden_sections,
+    }
 
 
 # Loads the saved settings.
