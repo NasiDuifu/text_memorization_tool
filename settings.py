@@ -12,11 +12,26 @@ The settings are stored as a dict with:
     - "sidebar_width": the sidebar's width in pixels, or 0 for its smallest width.
     - "hidden_sections": a list with the names of the sidebar's sections that are
       hidden ("sessions" or "past-texts").
+    - "default_rounds": the number of rounds that the home screen starts with, as
+      text, or "" to start with none.
+    - "default_seed": the seed that the home screen starts with, as text.
+    - "random_seed": whether to use a new random seed each time.
+    - "remember_zoom": whether the app opens at the zoom level used last.
+    - "zoom": the zoom level used last, as a percentage.
+    - "max_past_texts": how many past texts are kept.
+    - "keybinds": a dict with the keybind of each action in DEFAULT_KEYBINDS. A
+      keybind is text like "Ctrl+Shift+M", with the modifiers in the order Ctrl, Alt,
+      Shift, and then the key's name. It's "" if the action doesn't have one.
+
+The default seed is stored as text because the page can't store very large numbers
+exactly.
 """
 
 import json
 import re
 from pathlib import Path
+
+from memorization_sets import DEFAULT_SEED
 
 # Where the settings are saved: a folder inside of the user's own folder
 SETTINGS_PATH = Path.home() / ".text_memorization_tool" / "settings.json"
@@ -31,6 +46,41 @@ MAX_SIDEBAR_WIDTH = 700
 # The sidebar's sections that can be hidden
 SIDEBAR_SECTIONS = ("sessions", "past-texts")
 
+# The zoom levels, as percentages. These match the ones in ui/app.js.
+DEFAULT_ZOOM = 100
+ZOOM_LEVELS = range(50, 201, 10)
+
+# How many past texts are kept by default, and the most that can be kept
+DEFAULT_PAST_TEXTS = 5
+MAX_PAST_TEXTS = 20
+
+# The actions that have keybinds, and the keybinds that they start with
+DEFAULT_KEYBINDS = {
+    "start": "Ctrl+Enter",
+    "save_session": "Ctrl+S",
+    "switch_method": "Ctrl+M",
+    "switch_mode": "Ctrl+Shift+M",
+    "previous_round": "ArrowLeft",
+    "next_round": "ArrowRight",
+    "first_round": "Home",
+    "last_round": "End",
+    "peek": "P",
+    "exit": "Ctrl+Backspace",
+    "zoom_in": "Ctrl+Plus",
+    "zoom_out": "Ctrl+Minus",
+    "zoom_reset": "Ctrl+0",
+    "sidebar": "Ctrl+B",
+    "settings": "Ctrl+,",
+    "ui_settings": "Ctrl+Shift+,",
+}
+
+# What a valid keybind looks like
+KEYBIND_PATTERN = re.compile(r"(Ctrl\+)?(Alt\+)?(Shift\+)?[^\s+]{1,20}")
+
+# What a valid default number of rounds and seed look like
+ROUNDS_PATTERN = re.compile(r"([1-9][0-9]*)?")
+SEED_PATTERN = re.compile(r"-?[0-9]+")
+
 # What a valid color and a valid custom theme id look like
 COLOR_PATTERN = re.compile(r"#[0-9a-fA-F]{6}")
 CUSTOM_ID_PATTERN = re.compile(r"custom-[0-9]+")
@@ -42,6 +92,39 @@ CUSTOM_ID_PATTERN = re.compile(r"custom-[0-9]+")
 # Output: bool - True if the value is text that matches.
 def matches(value, pattern):
     return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+# Checks whether a value is a whole number in a range. True and False also count as
+# whole numbers in Python, so this checks the exact type.
+# Inputs: value (any) - the value to check.
+#         allowed (range) - the numbers that are allowed.
+# Output: bool - True if the value is one of the numbers.
+def is_number_in(value, allowed):
+    return type(value) is int and value in allowed
+
+
+# Makes sure keybinds are valid, and that no two actions have the same one.
+# Input:  saved (any) - the keybinds to check.
+# Output: dict - valid keybinds for all of the actions, in the format described at the
+#         top.
+def clean_keybinds(saved):
+    if not isinstance(saved, dict):
+        saved = {}
+
+    # Keep the ones that are valid, or that the user left blank
+    keybinds = {}
+    for action in DEFAULT_KEYBINDS:
+        keybind = saved.get(action)
+        if keybind == "":
+            keybinds[action] = ""
+        elif matches(keybind, KEYBIND_PATTERN) and keybind not in keybinds.values():
+            keybinds[action] = keybind
+
+    # Use the default for the rest, unless it's already used
+    for action, default in DEFAULT_KEYBINDS.items():
+        if action not in keybinds:
+            keybinds[action] = "" if default in keybinds.values() else default
+    return {action: keybinds[action] for action in DEFAULT_KEYBINDS}
 
 
 # Makes sure settings are valid, since the file could be damaged or edited.
@@ -60,9 +143,8 @@ def clean_settings(settings):
     if not isinstance(font, str):
         font = DEFAULT_FONT
 
-    # True and False also count as whole numbers in Python, so check the exact type
     sidebar_width = settings.get("sidebar_width")
-    if type(sidebar_width) is not int or not 0 <= sidebar_width <= MAX_SIDEBAR_WIDTH:
+    if not is_number_in(sidebar_width, range(MAX_SIDEBAR_WIDTH + 1)):
         sidebar_width = 0
 
     # Keep the hidden sections that exist
@@ -70,6 +152,22 @@ def clean_settings(settings):
     if not isinstance(hidden, list):
         hidden = []
     hidden_sections = [section for section in SIDEBAR_SECTIONS if section in hidden]
+
+    default_rounds = settings.get("default_rounds")
+    if not matches(default_rounds, ROUNDS_PATTERN):
+        default_rounds = ""
+
+    default_seed = settings.get("default_seed")
+    if not matches(default_seed, SEED_PATTERN):
+        default_seed = str(DEFAULT_SEED)
+
+    zoom = settings.get("zoom")
+    if not is_number_in(zoom, ZOOM_LEVELS):
+        zoom = DEFAULT_ZOOM
+
+    max_past_texts = settings.get("max_past_texts")
+    if not is_number_in(max_past_texts, range(MAX_PAST_TEXTS + 1)):
+        max_past_texts = DEFAULT_PAST_TEXTS
 
     # Keep the custom themes that are complete, and that don't repeat an id
     saved_themes = settings.get("custom_themes")
@@ -95,6 +193,13 @@ def clean_settings(settings):
         "custom_themes": custom_themes,
         "sidebar_width": sidebar_width,
         "hidden_sections": hidden_sections,
+        "default_rounds": default_rounds,
+        "default_seed": default_seed,
+        "random_seed": settings.get("random_seed") is True,
+        "remember_zoom": settings.get("remember_zoom") is True,
+        "zoom": zoom,
+        "max_past_texts": max_past_texts,
+        "keybinds": clean_keybinds(settings.get("keybinds")),
     }
 
 

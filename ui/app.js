@@ -20,6 +20,15 @@ const MIN_SIDEBAR_SHARE = 0.3;
 const MAX_SIDEBAR_WIDTH = 700;
 const MIN_MAIN_REM = 31.25;
 
+// The largest random seed, which is short enough to fit in the seed textbox
+const MAX_RANDOM_SEED = 999999;
+
+// The most past texts that can be kept
+const MAX_PAST_TEXTS = 20;
+
+// The most chunks that a text can be split into. This matches memorization_sets.py.
+const MAX_CHUNKS = 50;
+
 // How much of a text its card in the sidebar gets. This is more than can fit in the
 // widest sidebar, and keeps very long texts from slowing down the page.
 const CARD_TEXT_LENGTH = 1000;
@@ -38,6 +47,40 @@ const FONT_OPTIONS = {
 
 // Whether the app is running on a Mac, where shortcuts use Cmd instead of Ctrl
 const IS_MAC = navigator.platform.startsWith("Mac");
+
+// Names of keys in keybinds, for symbols that would be unclear or that are used to
+// separate the keys
+const SYMBOL_NAMES = { "+": "Plus", "=": "Plus", "-": "Minus", "_": "Minus" };
+
+// The symbols of keys that type something else while Shift is held
+const PUNCTUATION_KEYS = {
+  Comma: ",", Period: ".", Slash: "/", Semicolon: ";", Quote: "'", Backquote: "`",
+  BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+};
+
+// What the modifiers are called on a Mac
+const MAC_NAMES = { Ctrl: "Cmd", Alt: "Option" };
+
+// Keys that aren't a keybind on their own
+const INCOMPLETE_KEYS = new Set([
+  "Control", "Alt", "Shift", "Meta", "AltGraph", "CapsLock", "NumLock", "ScrollLock",
+  "Dead", "Process", "Unidentified",
+]);
+
+// Keys that move or edit in a textbox, even with Ctrl or Alt
+const EDITING_KEYS = new Set([
+  "Backspace", "Delete", "Insert", "Home", "End",
+  "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+]);
+
+// Keybinds that can't be chosen: confirming, editing text, and ones that Windows uses.
+// Esc and Tab can't be used in any keybind.
+const RESERVED_KEYBINDS = new Set([
+  "Enter", "Shift+Enter",
+  "Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z", "Ctrl+Y", "Ctrl+A",
+  "Ctrl+Shift+V", "Ctrl+Shift+Z", "Ctrl+Insert", "Shift+Insert", "Shift+Delete",
+  "Alt+F4", "Alt+Space", "Ctrl+Alt+Delete",
+]);
 
 // The colors that error messages can have in a custom theme
 const PROBLEM_COLORS = ["#b3261e", "#ff8a80"];
@@ -109,6 +152,35 @@ let editedSession = null;
 let continueWithOverwrite = null;
 let overwriteNameInput = null;
 
+// The settings from the Settings window, which are described in settings.py. These
+// are empty until the saved ones are loaded, when the app opens.
+let mainSettings = {
+  default_rounds: null,
+  default_seed: null,
+  random_seed: null,
+  remember_zoom: null,
+  max_past_texts: null,
+  keybinds: {},
+};
+
+// The keybinds in the Settings window, which might not be applied yet, and the row that
+// is waiting for the user to press keys
+let editedKeybinds = {};
+let recordingRow = null;
+
+// Where the round's text was scrolled to before the full text was shown, or null if the
+// full text isn't being shown
+let peekScrollTop = null;
+
+// Whether the number of rounds and seed on the home screen were filled in by the app
+// instead of the user, and whether the rounds were already started with that seed
+let areRoundsAutomatic = true;
+let isSeedAutomatic = true;
+let isSeedUsed = false;
+
+// What to do if the user continues from the popup that confirms a change
+let continueWithConfirm = null;
+
 // What to do if the user confirms that they want to delete something
 let continueWithDelete = null;
 
@@ -123,10 +195,27 @@ let wheelMovement = 0;
 const homeScreen = document.getElementById("home-screen");
 const seedInput = document.getElementById("seed-input");
 const textInput = document.getElementById("text-input");
+const methodDropdown = document.getElementById("method-dropdown");
+const modeDropdown = document.getElementById("mode-dropdown");
+const chunkList = document.getElementById("chunk-list");
+const chunkTemplate = document.getElementById("chunk-template");
+
+// The inputs for chunking on the home screen, and in the Edit Session window
+const homeChunkInputs = {
+  countInput: document.getElementById("chunks-input"),
+  modeDropdown,
+  list: chunkList,
+};
+const editChunkInputs = {
+  countInput: document.getElementById("edit-chunks-input"),
+  modeDropdown: document.getElementById("edit-mode-dropdown"),
+  list: document.getElementById("edit-chunk-list"),
+};
 const roundsInput = document.getElementById("rounds-input");
 const problemsMessage = document.getElementById("problems");
 const sendButton = document.getElementById("send-button");
 const sendRow = document.querySelector(".send-row");
+const exitRow = document.querySelector(".exit-row");
 const saveSessionButton = document.getElementById("save-session-button");
 const memorizationScreen = document.getElementById("memorization-screen");
 const previousButton = document.getElementById("previous-button");
@@ -139,10 +228,28 @@ const exitButton = document.getElementById("exit-button");
 const menu = document.getElementById("menu");
 const menuButton = document.getElementById("menu-button");
 const uiSettingsButton = document.getElementById("ui-settings-button");
+const mainSettingsButton = document.getElementById("main-settings-button");
+const mainSettingsDialog = document.getElementById("main-settings-dialog");
+const mainSettingsForm = document.getElementById("main-settings-form");
+const mainSettingsCloseButton = document.getElementById("main-settings-close-button");
+const defaultRoundsInput = document.getElementById("default-rounds-input");
+const defaultSeedInput = document.getElementById("default-seed-input");
+const randomSeedSwitch = document.getElementById("random-seed-switch");
+const rememberZoomSwitch = document.getElementById("remember-zoom-switch");
+const maxPastTextsInput = document.getElementById("max-past-texts-input");
+const clearPastTextsButton = document.getElementById("clear-past-texts-button");
+const mainSettingsProblems = document.getElementById("main-settings-problems");
+const mainSettingsSubmitButton = document.getElementById("main-settings-submit-button");
+const keybindRows = document.querySelectorAll("#keybinds-menu [data-action]");
+const resetKeybindsButton = document.getElementById("reset-keybinds-button");
+const confirmDialog = document.getElementById("confirm-dialog");
+const confirmTitle = document.getElementById("confirm-title");
+const confirmMessage = document.getElementById("confirm-message");
+const confirmCancelButton = document.getElementById("confirm-cancel-button");
+const confirmContinueButton = document.getElementById("confirm-continue-button");
 const settingsDialog = document.getElementById("settings-dialog");
 const settingsCloseButton = document.getElementById("settings-close-button");
 const settingsTabs = document.querySelectorAll('.settings-tabs [role="tab"]');
-const settingsShortcuts = document.querySelectorAll(".settings-shortcuts");
 const fontTab = document.getElementById("font-tab");
 const fontCardList = document.querySelector(".font-cards");
 const fontSearchInput = document.getElementById("font-search-input");
@@ -206,6 +313,40 @@ const zoomOutButton = document.getElementById("zoom-out-button");
 const zoomLabel = document.getElementById("zoom-label");
 const zoomInButton = document.getElementById("zoom-in-button");
 
+// What each keybind action does, using the names in settings.py:
+//     "run": the function that does it.
+//     "screen": the screen that it works on. If left out, it works on both.
+//     "repeats": whether holding the keys down does it again.
+//     "worksInWindows": whether it works while a window or popup is open.
+const KEYBIND_ACTIONS = {
+  start: { screen: homeScreen, run: () => sendButton.click() },
+  save_session: { screen: homeScreen, run: () => saveSessionButton.click() },
+  switch_method: {
+    screen: homeScreen,
+    run: () => setMethod(homeScreen.dataset.method === "words" ? "chunks" : "words"),
+  },
+  switch_mode: {
+    screen: homeScreen,
+    run: () => {
+      if (homeScreen.dataset.method === "chunks") {
+        selectOption(modeDropdown, modeDropdown.dataset.value === "hide" ? "show" : "hide");
+      }
+    },
+  },
+  previous_round: { screen: memorizationScreen, repeats: true, run: () => changeRound(-1) },
+  next_round: { screen: memorizationScreen, repeats: true, run: () => changeRound(1) },
+  first_round: { screen: memorizationScreen, run: () => goToRound(0) },
+  last_round: { screen: memorizationScreen, run: () => goToRound(rounds.length - 1) },
+  peek: { screen: memorizationScreen, run: startPeek },
+  exit: { screen: memorizationScreen, run: () => exitButton.click() },
+  zoom_in: { repeats: true, worksInWindows: true, run: () => setZoom(zoom + ZOOM_STEP) },
+  zoom_out: { repeats: true, worksInWindows: true, run: () => setZoom(zoom - ZOOM_STEP) },
+  zoom_reset: { worksInWindows: true, run: () => setZoom(DEFAULT_ZOOM) },
+  sidebar: { run: () => setSidebarOpen(!isSidebarOpen()) },
+  settings: { run: openMainSettings },
+  ui_settings: { run: openUiSettings },
+};
+
 
 // Switches to one of the two screens. The user's inputs are kept.
 // Input:  screen (element) - the screen to show.
@@ -219,23 +360,33 @@ function showScreen(screen) {
   moveMenuWithScreen();
 }
 
-// Puts the Save Session button above the Start button and zoom control if they don't
-// all fit side by side. The layout is in style.css.
+// Arranges the bottom row of the screen being shown. If its buttons don't all fit
+// side by side, the Save Session button goes above the others. If that isn't enough,
+// the zoom control gets its own row at the bottom. The layouts are in style.css.
 // Inputs: none.
 // Outputs: none.
-function arrangeSendRow() {
-  if (homeScreen.hidden) {
-    return;
-  }
+function arrangeBottomRow() {
+  const screen = homeScreen.hidden ? memorizationScreen : homeScreen;
+  const row = homeScreen.hidden ? exitRow : sendRow;
 
-  // Try them side by side first, and check if that goes past the end of the row.
-  // This can briefly make the screen shorter, so keep the place it's scrolled to.
-  const scrollTop = homeScreen.scrollTop;
-  sendRow.classList.remove("split");
-  const rowEnd = sendRow.getBoundingClientRect().right -
-    parseFloat(getComputedStyle(sendRow).paddingRight);
-  sendRow.classList.toggle("split", zoomControl.getBoundingClientRect().right > rowEnd + 0.5);
-  homeScreen.scrollTop = scrollTop;
+  // Checks whether the zoom control goes past the end of the row
+  const isTooWide = () => {
+    const rowEnd = row.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(row).paddingRight);
+    return zoomControl.getBoundingClientRect().right > rowEnd + 0.5;
+  };
+
+  // Try the layouts in order, until one fits. This can briefly make the screen
+  // shorter, so keep the place it's scrolled to.
+  const scrollTop = screen.scrollTop;
+  row.classList.remove("split", "stacked");
+  if (row === sendRow && isTooWide()) {
+    row.classList.add("split");
+  }
+  if (isTooWide()) {
+    row.classList.add("stacked");
+  }
+  screen.scrollTop = scrollTop;
 }
 
 // Scrolls to the bottom of the home screen, so that the messages about its inputs
@@ -244,7 +395,7 @@ function arrangeSendRow() {
 // Outputs: none.
 function scrollToProblems() {
   // The messages can add a scrollbar, which leaves less space for the buttons
-  arrangeSendRow();
+  arrangeBottomRow();
   homeScreen.scrollTop = homeScreen.scrollHeight;
 }
 
@@ -397,20 +548,197 @@ function showProblems(problems, element = problemsMessage) {
     .join("\n");
 }
 
+// Shows or hides a dropdown's options. Opening it selects the current option, so the
+// keyboard can be used to choose another one.
+// Inputs: dropdown (element) - the dropdown.
+//         open (boolean) - true to show the options, false to hide them.
+// Outputs: none.
+function setDropdownOpen(dropdown, open) {
+  dropdown.querySelector(".dropdown-button").setAttribute("aria-expanded", String(open));
+  if (open) {
+    dropdown.querySelector('[aria-selected="true"]').focus();
+  }
+}
+
+// Changes which option of a dropdown is selected.
+// Inputs: dropdown (element) - the dropdown.
+//         value (string) - the option's "data-value".
+// Outputs: none.
+function selectOption(dropdown, value) {
+  dropdown.dataset.value = value;
+  for (const option of dropdown.querySelectorAll('[role="option"]')) {
+    option.setAttribute("aria-selected", String(option.dataset.value === value));
+  }
+  const name = getOptionName(dropdown, value);
+  dropdown.querySelector(".dropdown-name").textContent = name;
+  dropdown.querySelector(".dropdown-button")
+    .setAttribute("aria-label", `${dropdown.dataset.label}: ${name}`);
+}
+
+// Gets the name of one of a dropdown's options.
+// Inputs: dropdown (element) - the dropdown.
+//         value (string) - the option's "data-value".
+// Output: string - the name.
+function getOptionName(dropdown, value) {
+  return dropdown.querySelector(`[role="option"][data-value="${value}"]`).textContent;
+}
+
+// Lets the user open a dropdown, choose an option, and close it.
+// Inputs: dropdown (element) - the dropdown.
+//         onChange (function) - what to do after the user chooses an option. It's
+//             given the option's "data-value".
+// Outputs: none.
+function connectDropdown(dropdown, onChange) {
+  const button = dropdown.querySelector(".dropdown-button");
+  const options = [...dropdown.querySelectorAll('[role="option"]')];
+  const isOpen = () => button.getAttribute("aria-expanded") === "true";
+
+  button.addEventListener("click", () => setDropdownOpen(dropdown, !isOpen()));
+  for (const option of options) {
+    option.addEventListener("click", () => {
+      selectOption(dropdown, option.dataset.value);
+      button.focus();
+      setDropdownOpen(dropdown, false);
+      onChange(option.dataset.value);
+    });
+  }
+
+  // Close it when the user clicks or selects something else
+  dropdown.addEventListener("focusout", (event) => {
+    if (!dropdown.contains(event.relatedTarget)) {
+      setDropdownOpen(dropdown, false);
+    }
+  });
+
+  // Esc closes it, and the up and down arrow keys move between the options
+  dropdown.addEventListener("keydown", (event) => {
+    if (!isOpen()) {
+      return;
+    }
+    const position = options.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      button.focus();
+      setDropdownOpen(dropdown, false);
+    } else if (event.key === "ArrowDown") {
+      options[Math.min(position + 1, options.length - 1)].focus();
+    } else if (event.key === "ArrowUp") {
+      options[Math.max(position - 1, 0)].focus();
+    } else {
+      return;
+    }
+
+    // Stop the same press from also closing the sidebar, menu, or window
+    event.preventDefault();
+    event.stopPropagation();
+  });
+}
+
+// Changes the memorization method on the home screen. What the user entered for the
+// other method is kept.
+// Input:  method (string) - "words" for word removal, or "chunks" for chunking.
+// Outputs: none.
+function setMethod(method) {
+  selectOption(methodDropdown, method);
+  homeScreen.dataset.method = method;
+  showProblems([]);
+}
+
+// Adds a textbox for a chunk below the others.
+// Inputs: list (element) - the list to add it to.
+//         text (string) - the chunk's text.
+// Outputs: none.
+function addChunkBox(list, text) {
+  const chunk = chunkTemplate.content.cloneNode(true).firstElementChild;
+  const number = list.children.length + 1;
+  const label = chunk.querySelector("label");
+  const textarea = chunk.querySelector("textarea");
+  textarea.id = `${list.id}-${number}`;
+  textarea.value = text;
+  label.htmlFor = textarea.id;
+  label.textContent = `Chunk ${number}:`;
+  list.append(chunk);
+}
+
+// Shows as many textboxes as the number of chunks. Extra ones are hidden instead of
+// removed, so their text comes back if the number is raised again. If the number isn't
+// valid, like while the user is typing it, nothing changes.
+// Input:  chunkInputs (object) - homeChunkInputs or editChunkInputs.
+// Outputs: none.
+function updateChunkBoxes({ countInput, list }) {
+  const count = Number(countInput.value);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_CHUNKS) {
+    return;
+  }
+  while (list.children.length < count) {
+    addChunkBox(list, "");
+  }
+  [...list.children].forEach((chunk, index) => {
+    chunk.hidden = index >= count;
+  });
+}
+
+// Fills in the inputs for chunking.
+// Inputs: chunkInputs (object) - homeChunkInputs or editChunkInputs.
+//         chunks (array of strings) - the text of each chunk.
+//         mode (string) - the chunking mode.
+// Outputs: none.
+function fillChunkInputs({ countInput, modeDropdown, list }, { chunks, mode }) {
+  countInput.value = chunks.length;
+  selectOption(modeDropdown, mode);
+  list.replaceChildren();
+  for (const chunk of chunks) {
+    addChunkBox(list, chunk);
+  }
+}
+
+// Gets what the user entered for chunking.
+// Input:  chunkInputs (object) - homeChunkInputs or editChunkInputs.
+// Output: object - the inputs, in the format described at PageApi in
+//         memorization_app.py.
+function getChunkInputs({ countInput, modeDropdown, list }) {
+  return {
+    num_chunks: countInput.value,
+    chunks: [...list.children]
+      .filter((chunk) => !chunk.hidden)
+      .map((chunk) => chunk.querySelector("textarea").value),
+    mode: modeDropdown.dataset.value,
+  };
+}
+
+// Gets what the user entered on the home screen.
+// Inputs: none.
+// Output: object - the inputs, in the format described at PageApi in
+//         memorization_app.py.
+function getHomeInputs() {
+  if (homeScreen.dataset.method === "chunks") {
+    return getChunkInputs(homeChunkInputs);
+  }
+  return {
+    text: textInput.value,
+    num_rounds: roundsInput.value,
+    seed: seedInput.value,
+  };
+}
+
 // Sends the user's inputs to Python to build the rounds, then opens the
 // memorization screen at Round 0. If any inputs aren't valid, stays on the home
 // screen and shows what needs to be fixed.
 // Inputs: none (reads from the textboxes).
 // Outputs: none.
 async function sendInputs() {
-  const text = textInput.value;
+  // Use a new random seed if the one in the textbox was already used, or is blank.
+  // Chunking doesn't use the seed.
+  const usesSeed = homeScreen.dataset.method === "words";
+  if (usesSeed && mainSettings.random_seed && (isSeedUsed || seedInput.value.trim() === "")) {
+    fillStartingSeed();
+  }
+
+  const inputs = getHomeInputs();
 
   // Turn off the button so the inputs can't be sent twice
   sendButton.disabled = true;
   try {
-    const result = await window.pywebview.api.create_rounds(
-      text, roundsInput.value, seedInput.value
-    );
+    const result = await window.pywebview.api.create_rounds(inputs);
     showProblems(result.problems);
 
     scrollToProblems();
@@ -418,9 +746,12 @@ async function sendInputs() {
     if (result.problems.length === 0) {
       rounds = result.rounds;
       currentRound = 0;
+      isSeedUsed = isSeedUsed || usesSeed;
       showScreen(memorizationScreen);
       showCurrentRound();
-      await savePastText(text);
+      await savePastText(
+        usesSeed ? inputs.text : { chunks: inputs.chunks, mode: inputs.mode }
+      );
     }
   } catch (error) {
     showProblems(["Something went wrong while creating the rounds."]);
@@ -439,8 +770,8 @@ async function openSaveSession() {
   saveSessionButton.disabled = true;
   try {
     // Remember what was checked, in case the user types something else meanwhile
-    sessionInputs = [textInput.value, roundsInput.value, seedInput.value];
-    const problems = await window.pywebview.api.check_inputs(...sessionInputs);
+    sessionInputs = getHomeInputs();
+    const problems = await window.pywebview.api.check_inputs(sessionInputs);
     showProblems(problems);
     if (problems.length > 0) {
       scrollToProblems();
@@ -504,9 +835,15 @@ function submitSession(event) {
 function openEditSession(session) {
   editedSession = session;
   editNameInput.value = session.name;
-  editRoundsInput.value = session.num_rounds;
-  editSeedInput.value = session.seed;
-  editTextInput.value = session.text;
+  if ("chunks" in session) {
+    editSessionForm.dataset.method = "chunks";
+    fillChunkInputs(editChunkInputs, session);
+  } else {
+    editSessionForm.dataset.method = "words";
+    editRoundsInput.value = session.num_rounds;
+    editSeedInput.value = session.seed;
+    editTextInput.value = session.text;
+  }
   showProblems([], editSessionProblems);
   editSessionDialog.showModal();
 
@@ -520,11 +857,15 @@ function openEditSession(session) {
 // Outputs: none.
 async function submitEditedSession(event) {
   event.preventDefault();
-  const inputs = [editTextInput.value, editRoundsInput.value, editSeedInput.value];
+  const inputs = "chunks" in editedSession ? getChunkInputs(editChunkInputs) : {
+    text: editTextInput.value,
+    num_rounds: editRoundsInput.value,
+    seed: editSeedInput.value,
+  };
   let problems = ["Something went wrong while checking the session."];
   editSessionSubmitButton.disabled = true;
   try {
-    problems = await window.pywebview.api.check_inputs(...inputs);
+    problems = await window.pywebview.api.check_inputs(inputs);
   } catch (error) {
     console.error(error);
   }
@@ -549,7 +890,7 @@ async function submitEditedSession(event) {
 // Checks the name that the user entered for a session, and then saves the session.
 // If the name is blank, a popup warns the user that another name will be used.
 // Input:  save (object) - what is being saved:
-//             "inputs": the text, number of rounds, and seed.
+//             "inputs": what the user entered, like in getHomeInputs.
 //             "edited": the session that is being edited, or null for a new one.
 //             "blankName": the name to use if the user left it blank.
 //             "dialog", "nameInput", "problems", "submitButton": the window that
@@ -596,7 +937,7 @@ async function saveSession(save, name, overwrite) {
   let savedSessions = null;
   try {
     savedSessions = await window.pywebview.api.save_session(
-      name, ...save.inputs, save.edited, overwrite
+      name, save.inputs, save.edited, overwrite
     );
   } catch (error) {
     console.error(error);
@@ -637,7 +978,8 @@ async function deleteSession() {
 
 // Saves the text that the user is starting to memorize, and shows it at the top of
 // the past texts. If it can't be saved, the past texts stay the same.
-// Input:  text (string) - the text.
+// Input:  text (string or object) - the text, in the format described in
+//             past_texts.py.
 // Outputs: none.
 async function savePastText(text) {
   try {
@@ -651,14 +993,25 @@ async function savePastText(text) {
 }
 
 // Shows a card in the sidebar for each past text.
-// Input:  texts (array of strings) - the texts, in the order to show them.
+// Input:  texts (array) - the texts, in the order to show them. The format of each
+//             one is described in past_texts.py.
 // Outputs: none.
 function showPastTexts(texts) {
   noPastTextsMessage.hidden = texts.length > 0;
+  clearPastTextsButton.disabled = texts.length === 0;
   pastTextCards.replaceChildren(...texts.map((text) => {
     const card = pastTextTemplate.content.cloneNode(true).firstElementChild;
-    card.querySelector("span").textContent = shortenText(text);
-    card.addEventListener("click", () => openText(text));
+    const isChunked = typeof text !== "string";
+    card.querySelector("span").textContent = isChunked
+      ? `${getChunkCount(text.chunks)}: ${shortenText(text.chunks.join(" "))}`
+      : shortenText(text);
+    card.addEventListener("click", () => {
+      if (isChunked) {
+        openChunks(text);
+      } else {
+        openText(text);
+      }
+    });
     return card;
   }));
 }
@@ -674,12 +1027,32 @@ async function loadPastTexts() {
 // Input:  text (string) - the text.
 // Outputs: none.
 function openText(text) {
+  setMethod("words");
   textInput.value = text;
-  showProblems([]);
   showScreen(homeScreen);
 
   // Start at the top of the text, instead of where the last one was scrolled to
   textInput.scrollTop = 0;
+}
+
+// Fills in the inputs for chunking, and shows the home screen.
+// Input:  chunked (object) - has the "chunks" and "mode", like a past text or session
+//             that uses chunking.
+// Outputs: none.
+function openChunks(chunked) {
+  setMethod("chunks");
+  fillChunkInputs(homeChunkInputs, chunked);
+  showScreen(homeScreen);
+
+  // Start at the first chunk, instead of where the last ones were scrolled to
+  chunkList.scrollTop = 0;
+}
+
+// Describes how many chunks there are.
+// Input:  chunks (array of strings) - the chunks.
+// Output: string - the description, like "3 chunks".
+function getChunkCount(chunks) {
+  return `${chunks.length} ${chunks.length === 1 ? "chunk" : "chunks"}`;
 }
 
 // Gets the start of a text, for its card in the sidebar.
@@ -699,9 +1072,17 @@ function showSessions() {
     const card = element.querySelector(".session-card");
     const editButton = element.querySelector(".edit-session-button");
     card.querySelector(".session-name").textContent = session.name;
-    card.querySelector(".session-rounds").textContent = `Rounds: ${session.num_rounds}`;
-    card.querySelector(".session-seed").textContent = `Seed: ${session.seed}`;
-    card.querySelector(".session-text").textContent = `Text: ${shortenText(session.text)}`;
+
+    // The details depend on the session's memorization method
+    const isChunked = "chunks" in session;
+    const text = isChunked ? session.chunks.join(" ") : session.text;
+    card.querySelector(".session-size").textContent = isChunked
+      ? `Chunks: ${session.chunks.length}`
+      : `Rounds: ${session.num_rounds}`;
+    card.querySelector(".session-detail").textContent = isChunked
+      ? `Mode: ${getOptionName(modeDropdown, session.mode)}`
+      : `Seed: ${session.seed}`;
+    card.querySelector(".session-text").textContent = `Text: ${shortenText(text)}`;
     card.addEventListener("click", () => openSession(session));
     editButton.setAttribute("aria-label", `Edit ${session.name}`);
     editButton.addEventListener("click", () => openEditSession(session));
@@ -713,8 +1094,15 @@ function showSessions() {
 // Input:  session (object) - the session.
 // Outputs: none.
 function openSession(session) {
+  if ("chunks" in session) {
+    openChunks(session);
+    return;
+  }
   roundsInput.value = session.num_rounds;
   seedInput.value = session.seed;
+  areRoundsAutomatic = false;
+  isSeedAutomatic = false;
+  isSeedUsed = false;
   openText(session.text);
 }
 
@@ -740,6 +1128,7 @@ function showCurrentRound() {
   roundInput.style.setProperty("--round-digits", digits);
   roundText.textContent = rounds[currentRound];
   roundScroller.scrollTop = 0;
+  peekScrollTop = null;
 
   // Disable an arrow when there are no more rounds in its direction
   previousButton.disabled = currentRound === 0;
@@ -768,28 +1157,6 @@ function changeRound(step) {
   if (newRound >= 0 && newRound < rounds.length) {
     currentRound = newRound;
     showCurrentRound();
-  }
-}
-
-// Changes rounds when the user presses the left or right arrow key.
-// Input:  event (KeyboardEvent) - the key press.
-// Outputs: none.
-function changeRoundWithKeyboard(event) {
-  // Ignore the keys on the home screen, while a window is open, and in textboxes,
-  // where they move the typing position. Shortcuts like Alt+Left are also ignored.
-  if (
-    memorizationScreen.hidden ||
-    document.querySelector("dialog[open]") ||
-    event.target.matches("input, textarea") ||
-    event.ctrlKey || event.altKey || event.shiftKey || event.metaKey
-  ) {
-    return;
-  }
-
-  if (event.key === "ArrowLeft") {
-    changeRound(-1);
-  } else if (event.key === "ArrowRight") {
-    changeRound(1);
   }
 }
 
@@ -871,17 +1238,180 @@ function closeMenuOnEscape(event) {
   }
 }
 
+// Closes the menu before one of its windows opens. The menu button is selected first,
+// because closing the window selects whatever was selected when it opened. If a keybind
+// opened the window instead, that is whatever the user was using.
+// Inputs: none.
+// Outputs: none.
+function closeMenuForWindow() {
+  if (menu.classList.contains("open")) {
+    setMenuOpen(false);
+    menuButton.focus();
+  }
+}
+
 // Opens the UI Settings window, and closes the menu. While the window is open,
 // the page behind it can't be used, and Esc closes it.
 // Inputs: none.
 // Outputs: none.
 function openUiSettings() {
-  setMenuOpen(false);
-
-  // The menu button is selected first, because closing the window selects
-  // whatever was selected when it opened
-  menuButton.focus();
+  closeMenuForWindow();
   settingsDialog.showModal();
+}
+
+// Opens the Settings window, and fills in the current settings.
+// Inputs: none.
+// Outputs: none.
+function openMainSettings() {
+  closeMenuForWindow();
+  defaultRoundsInput.value = mainSettings.default_rounds;
+  defaultSeedInput.value = mainSettings.default_seed;
+  randomSeedSwitch.checked = mainSettings.random_seed;
+  rememberZoomSwitch.checked = mainSettings.remember_zoom;
+  maxPastTextsInput.value = mainSettings.max_past_texts;
+  updateDefaultSeedInput();
+  editedKeybinds = { ...mainSettings.keybinds };
+  setRecordingRow(null);
+  mainSettingsDialog.showModal();
+}
+
+// Turns off the default seed's textbox while random seeds are on, because the
+// default seed isn't used then.
+// Inputs: none.
+// Outputs: none.
+function updateDefaultSeedInput() {
+  defaultSeedInput.disabled = randomSeedSwitch.checked;
+}
+
+// Checks what the user entered in the Settings window, and then saves it. If this
+// makes the app forget any past texts, a popup warns the user first.
+// Input:  event (SubmitEvent) - from the button or the Enter key.
+// Outputs: none.
+function submitMainSettings(event) {
+  // Stop the page from reloading, which is what forms normally do
+  event.preventDefault();
+  const defaultRounds = defaultRoundsInput.value.trim();
+  const defaultSeed = defaultSeedInput.value.trim();
+  const maxPastTexts = maxPastTextsInput.value.trim();
+
+  // Check the numbers. The default seed can't be fixed while it's turned off, so the
+  // saved one is kept instead if it isn't valid.
+  const problems = [];
+  const isSeedValid = /^-?[0-9]+$/.test(defaultSeed);
+  if (defaultRounds !== "" && !/^0*[1-9][0-9]*$/.test(defaultRounds)) {
+    problems.push("Default number of rounds must be blank, or a whole number of 1 or more.");
+  }
+  if (!isSeedValid && !randomSeedSwitch.checked) {
+    problems.push("Default seed must be a whole number.");
+  }
+  if (!/^[0-9]+$/.test(maxPastTexts) || Number(maxPastTexts) > MAX_PAST_TEXTS) {
+    problems.push(`Texts to keep must be a whole number from 0 to ${MAX_PAST_TEXTS}.`);
+  }
+  showProblems(problems, mainSettingsProblems);
+  if (problems.length > 0) {
+    return;
+  }
+
+  // BigInt removes extra zeros, like in "04", and keeps large numbers exact
+  const newSettings = {
+    default_rounds: defaultRounds === "" ? "" : String(BigInt(defaultRounds)),
+    default_seed: isSeedValid ? String(BigInt(defaultSeed)) : mainSettings.default_seed,
+    random_seed: randomSeedSwitch.checked,
+    remember_zoom: rememberZoomSwitch.checked,
+    max_past_texts: Number(maxPastTexts),
+    keybinds: { ...editedKeybinds },
+  };
+
+  const limit = newSettings.max_past_texts;
+  const forgotten = pastTextCards.children.length - limit;
+  if (forgotten <= 0) {
+    applyMainSettings(newSettings);
+    return;
+  }
+  let title = `Keep only ${limit} ${limit === 1 ? "text" : "texts"}?`;
+  let message = forgotten === 1
+    ? "The oldest past text will be forgotten."
+    : `The ${forgotten} oldest past texts will be forgotten.`;
+  if (limit === 0) {
+    title = "Keep no past texts?";
+    message = "All of your past texts will be forgotten.";
+  }
+  openConfirmPopup(title, message, "Continue", () => applyMainSettings(newSettings));
+}
+
+// Saves the settings from the Settings window, starts using them, and closes the
+// window. If they can't be saved, the window stays open and shows a message.
+// Input:  newSettings (object) - the settings, with the same parts as mainSettings.
+// Outputs: none.
+async function applyMainSettings(newSettings) {
+  const oldSettings = mainSettings;
+  mainSettings = newSettings;
+  mainSettingsSubmitButton.disabled = true;
+  const saved = await saveSettings(mainSettingsProblems);
+  mainSettingsSubmitButton.disabled = false;
+  if (!saved) {
+    mainSettings = oldSettings;
+    return;
+  }
+
+  // Update the home screen, but keep anything that the user entered
+  if (
+    newSettings.default_rounds !== oldSettings.default_rounds &&
+    (areRoundsAutomatic || roundsInput.value.trim() === "")
+  ) {
+    fillStartingRounds();
+  }
+  if (
+    (newSettings.default_seed !== oldSettings.default_seed ||
+      newSettings.random_seed !== oldSettings.random_seed) &&
+    (isSeedAutomatic || seedInput.value.trim() === "")
+  ) {
+    fillStartingSeed();
+  }
+
+  if (pastTextCards.children.length > newSettings.max_past_texts) {
+    if (!await limitPastTexts(newSettings.max_past_texts)) {
+      return;
+    }
+  }
+  mainSettingsDialog.close();
+}
+
+// Forgets the oldest past texts. If the change can't be saved, shows a message in
+// the Settings window.
+// Input:  limit (number) - how many texts to keep, or 0 to forget all of them.
+// Output: Promise<boolean> - true if it worked.
+async function limitPastTexts(limit) {
+  let texts = null;
+  try {
+    texts = await window.pywebview.api.limit_past_texts(limit);
+  } catch (error) {
+    console.error(error);
+  }
+
+  if (texts === null) {
+    showProblems(["The past texts couldn't be changed."], mainSettingsProblems);
+    return false;
+  }
+
+  // Remove the message from an earlier try that didn't work
+  showProblems([], mainSettingsProblems);
+  showPastTexts(texts);
+  return true;
+}
+
+// Opens a popup that asks the user to confirm a change from the Settings window.
+// Inputs: title (string) - the question to ask.
+//         message (string) - what will happen.
+//         buttonText (string) - the name of the button that continues.
+//         onConfirm (function) - what to do if the user continues.
+// Outputs: none.
+function openConfirmPopup(title, message, buttonText, onConfirm) {
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  confirmContinueButton.textContent = buttonText;
+  continueWithConfirm = onConfirm;
+  confirmDialog.showModal();
 }
 
 // Makes a window close when the user clicks the dimmed area around it.
@@ -907,12 +1437,13 @@ function closeOnOutsideClick(dialog) {
 // Input:  selectedTab (element) - the tab's button.
 // Outputs: none.
 function showSettingsTab(selectedTab) {
-  for (const tab of settingsTabs) {
+  const dialog = selectedTab.closest("dialog");
+  for (const tab of dialog.querySelectorAll('[role="tab"]')) {
     const isSelected = tab === selectedTab;
     tab.setAttribute("aria-selected", String(isSelected));
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !isSelected;
   }
-  for (const shortcuts of settingsShortcuts) {
+  for (const shortcuts of dialog.querySelectorAll(".settings-shortcuts")) {
     shortcuts.hidden = shortcuts.dataset.tab !== selectedTab.id;
   }
   if (selectedTab === fontTab) {
@@ -1244,17 +1775,21 @@ async function loadFontPreviews() {
   areFontPreviewsLoading = false;
 }
 
-// Saves the selected theme and font, the custom themes, and the sidebar's state, and shows a message if they
-// couldn't be saved. Saves are done one at a time, so the latest is kept.
-// Inputs: none.
-// Outputs: none.
-function saveSettings() {
+// Saves all of the settings, so that they are kept after the app closes. Each save
+// waits for the one before it, so the latest settings are always saved last. If
+// they can't be saved, shows a message.
+// Input:  problems (element) - where to show the message. If left out, it's shown
+//             in the UI Settings window.
+// Output: Promise<boolean> - true if the settings were saved.
+function saveSettings(problems = settingsProblems) {
   const settings = structuredClone({
     theme: currentTheme,
     font: currentFont,
     custom_themes: customThemes,
     sidebar_width: chosenSidebarWidth,
     hidden_sections: getHiddenSections(),
+    zoom,
+    ...mainSettings,
   });
   lastSave = lastSave.then(async () => {
     let saved = false;
@@ -1263,8 +1798,10 @@ function saveSettings() {
     } catch (error) {
       console.error(error);
     }
-    showProblems(saved ? [] : ["Your settings couldn't be saved."], settingsProblems);
+    showProblems(saved ? [] : ["Your settings couldn't be saved."], problems);
+    return saved;
   });
+  return lastSave;
 }
 
 // Loads the saved settings, and uses them.
@@ -1279,6 +1816,17 @@ async function loadSettings() {
     setSectionOpen(button, !settings.hidden_sections.includes(button.dataset.section));
   }
   showCustomThemes();
+
+  // Set the zoom level first, because changing it saves the settings if they're set
+  // to remember it
+  if (settings.remember_zoom) {
+    setZoom(settings.zoom);
+  }
+  for (const key of Object.keys(mainSettings)) {
+    mainSettings[key] = settings[key];
+  }
+  fillStartingRounds();
+  fillStartingSeed();
 
   // Keep the default theme if the saved one doesn't exist anymore
   const cards = [...document.querySelectorAll(".theme-card")];
@@ -1563,6 +2111,7 @@ function deleteTheme() {
 //             the allowed range are moved to the nearest allowed level.
 // Outputs: none.
 function setZoom(newZoom) {
+  const oldZoom = zoom;
   zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
   document.documentElement.style.fontSize = `${BASE_FONT_SIZE * zoom / 100}px`;
   zoomLabel.textContent = `${zoom}%`;
@@ -1571,6 +2120,10 @@ function setZoom(newZoom) {
   // Disable a zoom button at the end of the range
   zoomOutButton.disabled = zoom === MIN_ZOOM;
   zoomInButton.disabled = zoom === MAX_ZOOM;
+
+  if (mainSettings.remember_zoom && zoom !== oldZoom) {
+    saveSettings();
+  }
 }
 
 // Checks whether the key for zooming is held: Ctrl, or either Ctrl or Cmd on a Mac.
@@ -1580,29 +2133,248 @@ function isZoomKeyHeld(event) {
   return event.ctrlKey || (IS_MAC && event.metaKey);
 }
 
-// Zooms when the user presses Ctrl and +, Ctrl and -, or Ctrl+0 (reset). On a Mac,
-// Cmd also works.
+// Gets the keybind for the keys that are being pressed.
+// Input:  event (KeyboardEvent) - the key press.
+// Output: string or null - the keybind, in the format described in settings.py, or
+//         null if the keys can't be one (like Ctrl on its own).
+function getKeybind(event) {
+  // AltGr types symbols on some keyboards, and the Windows key is used by Windows
+  if (
+    event.isComposing ||
+    event.getModifierState("AltGraph") ||
+    (event.metaKey && !IS_MAC) ||
+    INCOMPLETE_KEYS.has(event.key)
+  ) {
+    return null;
+  }
+
+  let key = event.key;
+  let hasShift = event.shiftKey;
+  if (key in SYMBOL_NAMES) {
+    // Shift doesn't matter for these, because "+" needs it on some keyboards
+    key = SYMBOL_NAMES[key];
+    hasShift = false;
+  } else if (key === " ") {
+    key = "Space";
+  } else if (key.length === 1) {
+    // Shift and Alt can change which symbol is typed, and some keyboards don't have
+    // the letters A to Z. In those cases, use the key's position instead.
+    const letter = /^Key([A-Z])$/.exec(event.code);
+    const digit = /^Digit([0-9])$/.exec(event.code);
+    if (letter && (event.altKey || key > "~")) {
+      key = letter[1];
+    } else if (digit && hasShift) {
+      key = digit[1];
+    } else if (hasShift && event.code in PUNCTUATION_KEYS) {
+      key = PUNCTUATION_KEYS[event.code];
+    }
+    key = key.toUpperCase();
+  }
+
+  const modifiers = [
+    [isZoomKeyHeld(event), "Ctrl+"],
+    [event.altKey, "Alt+"],
+    [hasShift, "Shift+"],
+  ];
+  return modifiers.map(([isHeld, name]) => (isHeld ? name : "")).join("") + key;
+}
+
+// Writes a keybind the way that it's shown to the user.
+// Input:  keybind (string) - the keybind, in the format described in settings.py.
+// Output: string - like "Ctrl + Left Arrow", or "None" if it's blank.
+function formatKeybind(keybind) {
+  if (keybind === "") {
+    return "None";
+  }
+  return keybind.split("+").map((part) => {
+    if (IS_MAC && part in MAC_NAMES) {
+      return MAC_NAMES[part];
+    }
+
+    // Names like "ArrowLeft" and "PageUp" are made of two words
+    const arrow = /^Arrow(.+)$/.exec(part);
+    return arrow ? `${arrow[1]} Arrow` : part.replace(/([a-z])([A-Z])/g, "$1 $2");
+  }).join(" + ");
+}
+
+// Checks whether the user is allowed to choose a keybind.
+// Input:  keybind (string) - the keybind, in the format described in settings.py.
+// Output: boolean - false if the keys are needed for something else.
+function isKeybindAllowed(keybind) {
+  const key = keybind.split("+").at(-1);
+  if (key === "Escape" || key === "Tab") {
+    return false;
+  }
+  return !RESERVED_KEYBINDS.has(keybind);
+}
+
+// Does the action whose keybind is being pressed, if there is one.
 // Input:  event (KeyboardEvent) - the key press.
 // Outputs: none.
-function zoomWithKeyboard(event) {
-  // AltGr counts as Ctrl+Alt on some keyboards, where it types symbols
-  if (!isZoomKeyHeld(event) || event.altKey) {
+function useKeybind(event) {
+  const keybind = event.defaultPrevented ? null : getKeybind(event);
+  if (keybind === null) {
     return;
   }
 
-  // "=" is the + key without Shift
-  if (event.key === "+" || event.key === "=") {
-    setZoom(zoom + ZOOM_STEP);
-  } else if (event.key === "-" || event.key === "_") {
-    setZoom(zoom - ZOOM_STEP);
-  } else if (event.key === "0") {
-    setZoom(DEFAULT_ZOOM);
-  } else {
+  // Never use the zoom that is built into the window
+  if (["Ctrl+Plus", "Ctrl+Minus", "Ctrl+0"].includes(keybind)) {
+    event.preventDefault();
+  }
+
+  // In textboxes, keys that type or edit text keep their normal job
+  const key = keybind.split("+").at(-1);
+  if (
+    event.target.matches("input:not([type=checkbox]), textarea") &&
+    (!/^(Ctrl|Alt)\+/.test(keybind) || EDITING_KEYS.has(key))
+  ) {
     return;
   }
 
-  // Stop the window's built-in zoom from also reacting
+  // Find the action, and check that it can be used right now. Only zooming can be used
+  // while a window is open.
+  const name = Object.keys(mainSettings.keybinds)
+    .find((other) => mainSettings.keybinds[other] === keybind);
+  const action = KEYBIND_ACTIONS[name];
+  if (
+    !action ||
+    (action.screen && action.screen.hidden) ||
+    (!action.worksInWindows && document.querySelector("dialog[open]"))
+  ) {
+    return;
+  }
+
+  // Holding the keys down only repeats some of the actions
   event.preventDefault();
+  if (!event.repeat || action.repeats) {
+    action.run();
+  }
+}
+
+// Goes to a round.
+// Input:  round (number) - the round's number.
+// Outputs: none.
+function goToRound(round) {
+  if (round !== currentRound) {
+    currentRound = round;
+    showCurrentRound();
+  }
+}
+
+// Shows the full text until the user lets go of the keys.
+// Inputs: none.
+// Outputs: none.
+function startPeek() {
+  peekScrollTop = roundScroller.scrollTop;
+  roundText.textContent = rounds[0];
+}
+
+// Goes back to the current round's text after showing the full text.
+// Inputs: none.
+// Outputs: none.
+function endPeek() {
+  if (peekScrollTop !== null) {
+    roundText.textContent = rounds[currentRound];
+    roundScroller.scrollTop = peekScrollTop;
+    peekScrollTop = null;
+  }
+}
+
+// Shows the keybinds that are being edited in the Settings window.
+// Inputs: none.
+// Outputs: none.
+function showKeybinds() {
+  for (const row of keybindRows) {
+    const keybind = editedKeybinds[row.dataset.action];
+    const button = row.querySelector(".keybind-button");
+    const isRecording = row === recordingRow;
+    const text = isRecording ? "Press keys\u2026" : formatKeybind(keybind);
+    button.textContent = text;
+    button.classList.toggle("recording", isRecording);
+    button.setAttribute("aria-label", `${getActionName(row)}: ${text}`);
+    row.querySelector(".clear-keybind-button").disabled = keybind === "";
+  }
+}
+
+// Gets the name of the action in a row of the Keybinds menu.
+// Input:  row (element) - the row.
+// Output: string - the name.
+function getActionName(row) {
+  return row.querySelector("span").textContent;
+}
+
+// Starts or stops waiting for the user to press the keys for a keybind.
+// Input:  row (element or null) - the row of the keybind, or null to stop.
+// Outputs: none.
+function setRecordingRow(row) {
+  recordingRow = row;
+  showProblems([], mainSettingsProblems);
+  showKeybinds();
+}
+
+// Changes a keybind to the keys that the user presses in the Settings window. If
+// they're already used, a popup asks the user first.
+// Input:  event (KeyboardEvent) - the key press.
+// Outputs: none.
+function recordKeybind(event) {
+  if (recordingRow === null) {
+    return;
+  }
+
+  // Stop the keys from doing anything else, like closing the window
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.key === "Escape") {
+    setRecordingRow(null);
+    return;
+  }
+  const keybind = getKeybind(event);
+  if (keybind === null) {
+    return;
+  }
+  if (!isKeybindAllowed(keybind)) {
+    showProblems(
+      [`${formatKeybind(keybind)} is needed for something else. Please press other keys.`],
+      mainSettingsProblems
+    );
+    return;
+  }
+
+  const row = recordingRow;
+  const action = row.dataset.action;
+  const other = [...keybindRows].find((otherRow) => (
+    otherRow !== row && editedKeybinds[otherRow.dataset.action] === keybind
+  ));
+  setRecordingRow(null);
+  if (!other) {
+    editedKeybinds[action] = keybind;
+    showKeybinds();
+    return;
+  }
+  openConfirmPopup(
+    `Use ${formatKeybind(keybind)} for ${getActionName(row)}?`,
+    `It's already used for ${getActionName(other)}, which will be left without a keybind.`,
+    "Continue",
+    () => {
+      editedKeybinds[other.dataset.action] = "";
+      editedKeybinds[action] = keybind;
+      showKeybinds();
+    }
+  );
+}
+
+// Puts the original keybinds back in the Settings window. Like the other changes,
+// they're only saved once the user applies them.
+// Inputs: none.
+// Outputs: none.
+async function resetKeybinds() {
+  try {
+    editedKeybinds = await window.pywebview.api.get_default_keybinds();
+    setRecordingRow(null);
+  } catch (error) {
+    showProblems(["The keybinds couldn't be reset."], mainSettingsProblems);
+    console.error(error);
+  }
 }
 
 // Zooms by one step for each notch the mouse wheel moves while Ctrl is held.
@@ -1627,24 +2399,45 @@ function zoomWithWheel(event) {
   }
 }
 
-// Fills in the seed textbox with the default seed.
+// Fills in the number of rounds that the home screen starts with.
 // Inputs: none.
 // Outputs: none.
-async function fillDefaultSeed() {
-  seedInput.value = await window.pywebview.api.get_default_seed();
+function fillStartingRounds() {
+  roundsInput.value = mainSettings.default_rounds;
+  areRoundsAutomatic = true;
+}
+
+// Fills in the seed that the home screen starts with: a new random one, or the
+// default seed.
+// Inputs: none.
+// Outputs: none.
+function fillStartingSeed() {
+  seedInput.value = mainSettings.random_seed
+    ? Math.floor(Math.random() * MAX_RANDOM_SEED) + 1
+    : mainSettings.default_seed;
+  isSeedAutomatic = true;
+  isSeedUsed = false;
 }
 
 // Connect the buttons to their functions
 sendButton.addEventListener("click", sendInputs);
 previousButton.addEventListener("click", () => changeRound(-1));
 nextButton.addEventListener("click", () => changeRound(1));
-document.addEventListener("keydown", changeRoundWithKeyboard);
 roundInput.addEventListener("mousedown", selectRoundNumber);
 roundInput.addEventListener("keydown", finishTypingRound);
 roundInput.addEventListener("blur", goToTypedRound);
 exitButton.addEventListener("click", () => showScreen(homeScreen));
 zoomOutButton.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
 zoomInButton.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
+
+// Connect the memorization method, and the inputs for chunking
+connectDropdown(methodDropdown, setMethod);
+connectDropdown(modeDropdown, () => {});
+connectDropdown(editChunkInputs.modeDropdown, () => {});
+for (const chunkInputs of [homeChunkInputs, editChunkInputs]) {
+  chunkInputs.countInput.addEventListener("input", () => updateChunkBoxes(chunkInputs));
+}
+updateChunkBoxes(homeChunkInputs);
 
 // Connect the Save Session button and window
 saveSessionButton.addEventListener("click", openSaveSession);
@@ -1672,9 +2465,11 @@ closeOnOutsideClick(overwriteDialog);
 overwriteDialog.addEventListener("close", () => overwriteNameInput.focus());
 
 // Arrange the bottom row again when its space or its buttons change size
-const sendRowObserver = new ResizeObserver(arrangeSendRow);
-for (const element of [sendRow, sendButton, saveSessionButton]) {
-  sendRowObserver.observe(element);
+const bottomRowObserver = new ResizeObserver(arrangeBottomRow);
+for (const element of [
+  sendRow, sendButton, saveSessionButton, exitRow, exitButton, zoomControl,
+]) {
+  bottomRowObserver.observe(element);
 }
 
 // Connect the sidebar. Its Esc key is checked before the menu's, so that one press
@@ -1697,6 +2492,59 @@ uiSettingsButton.addEventListener("click", openUiSettings);
 document.addEventListener("click", closeMenuOnOutsideClick);
 document.addEventListener("keydown", closeMenuOnEscape);
 homeScreen.addEventListener("scroll", moveMenuWithScreen);
+
+// Remember when the user changes the number of rounds or seed
+roundsInput.addEventListener("input", () => {
+  areRoundsAutomatic = false;
+});
+seedInput.addEventListener("input", () => {
+  isSeedAutomatic = false;
+  isSeedUsed = false;
+});
+
+// Connect the Settings window, and the popup that confirms its changes
+mainSettingsButton.addEventListener("click", openMainSettings);
+mainSettingsCloseButton.addEventListener("click", () => mainSettingsDialog.close());
+closeOnOutsideClick(mainSettingsDialog);
+mainSettingsForm.addEventListener("input", () => showProblems([], mainSettingsProblems));
+mainSettingsForm.addEventListener("submit", submitMainSettings);
+randomSeedSwitch.addEventListener("change", updateDefaultSeedInput);
+clearPastTextsButton.addEventListener("click", () => {
+  openConfirmPopup(
+    "Clear all past texts?", "This can't be undone.", "Clear", () => limitPastTexts(0)
+  );
+});
+confirmCancelButton.addEventListener("click", () => confirmDialog.close());
+confirmContinueButton.addEventListener("click", () => {
+  confirmDialog.close();
+  continueWithConfirm();
+});
+closeOnOutsideClick(confirmDialog);
+
+// Connect the Keybinds menu. Selecting anything else stops waiting for keys.
+for (const row of keybindRows) {
+  const button = row.querySelector(".keybind-button");
+  button.addEventListener("click", () => {
+    button.focus();
+    setRecordingRow(row === recordingRow ? null : row);
+  });
+  button.addEventListener("keydown", recordKeybind);
+  button.addEventListener("blur", () => {
+    if (row === recordingRow) {
+      setRecordingRow(null);
+    }
+  });
+  row.querySelector(".clear-keybind-button").addEventListener("click", () => {
+    editedKeybinds[row.dataset.action] = "";
+    showKeybinds();
+  });
+}
+resetKeybindsButton.addEventListener("click", resetKeybinds);
+
+// Connect the keybinds. Letting go of any key, or leaving the app, ends peeking.
+window.addEventListener("keydown", useKeybind);
+window.addEventListener("keyup", endPeek);
+window.addEventListener("blur", endPeek);
 
 // Connect the UI Settings window
 settingsCloseButton.addEventListener("click", () => settingsDialog.close());
@@ -1750,16 +2598,14 @@ closeOnOutsideClick(deleteDialog);
 // Go to the name's textbox when the blank name popup closes, however it's closed
 blankNameDialog.addEventListener("close", () => blankNameInput.focus());
 
-// Connect the zoom shortcuts. "passive: false" allows the wheel's normal
+// Connect zooming with the mouse wheel. "passive: false" allows the wheel's normal
 // scrolling to be stopped.
-window.addEventListener("keydown", zoomWithKeyboard);
 window.addEventListener("wheel", zoomWithWheel, { passive: false });
 
 // Set up the page. Python's functions can only be used once pywebview is ready.
 setTheme(DEFAULT_THEME);
 setFont(DEFAULT_FONT);
 setZoom(DEFAULT_ZOOM);
-window.addEventListener("pywebviewready", fillDefaultSeed);
 window.addEventListener("pywebviewready", loadSettings);
 window.addEventListener("pywebviewready", loadPastTexts);
 window.addEventListener("pywebviewready", loadSessions);

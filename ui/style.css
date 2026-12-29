@@ -252,10 +252,10 @@
 }
 
 /* Sizes that are used in more than one place: the sidebar's width is set in app.js,
-   and the bottom row fits both its buttons and the zoom control (46 pixels) */
+   and the bottom row is as tall as the zoom control (46 pixels at 100% zoom) */
 :root {
   --sidebar-width: 0px;
-  --bottom-row-height: max(2.25rem, 46px);
+  --bottom-row-height: 2.4rem;
 }
 
 /* Make sizes include padding and borders */
@@ -547,10 +547,158 @@ label,
   gap: 0.5rem;
 }
 
-/* The seed is in the same row as the menu button, so it's at least as tall */
-.seed-field {
-  justify-content: flex-end;
+/* Hide the inputs that the selected memorization method doesn't use */
+[data-method="chunks"] .words-only,
+[data-method="words"] .chunks-only {
+  display: none;
+}
+
+/* Top row of the home screen: in line with the menu button, so it's at least as tall.
+   The empty space on the left leaves room for that button. It grows as much as the
+   seed on the right, which keeps the method in the center if there's enough space. */
+.top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 2.25rem;
+}
+
+.top-row::before {
+  content: "";
+  flex: 1 0 0;
+  min-width: 2rem;
+}
+
+/* The menu button is above the sidebar while it's open, so it doesn't need room */
+.sidebar-open .top-row::before {
+  min-width: 0;
+}
+
+.seed-field {
+  flex: 1 0 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: max-content;
+}
+
+/* While the seed is hidden, empty space takes its place */
+[data-method="chunks"] .top-row::after {
+  content: "";
+  flex: 1 0 0;
+}
+
+/* Dropdowns: a box with the selected option and an arrow, which points up while the
+   other boxes are showing. Those take up no height, so they cover what's below them,
+   but they still make the dropdown wide enough for all of the options. */
+.dropdown {
+  display: inline-grid;
+  max-width: 100%;
+}
+
+.dropdown button {
+  padding: 0 0.7rem;
+  border-radius: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.dropdown button:active:enabled {
+  transform: none;
+}
+
+.dropdown button:focus-visible {
+  z-index: 1;
+}
+
+.dropdown .dropdown-button {
+  gap: 0.35rem;
+  border-radius: 0.8rem;
+}
+
+.dropdown-button .icon {
+  flex-shrink: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke-width: 3;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-button[aria-expanded="false"] .icon {
+  transform: rotate(180deg);
+}
+
+/* Connect the boxes while the dropdown is open */
+.dropdown .dropdown-button[aria-expanded="true"] {
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+
+.dropdown-options {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 0;
+  visibility: hidden;
+}
+
+.dropdown-button[aria-expanded="true"] + .dropdown-options {
+  visibility: visible;
+}
+
+/* The boxes overlap by the width of their borders. The padding is as wide as the
+   arrow, so that the dropdown has the same width whichever option is selected. */
+.dropdown .dropdown-options button {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: -2px;
+  padding: 0 1.325rem;
+}
+
+.dropdown .dropdown-options button:last-child {
+  border-radius: 0 0 0.8rem 0.8rem;
+}
+
+.dropdown [aria-selected="true"],
+.dropdown [aria-selected="true"]:hover:enabled {
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}
+
+/* Number of chunks on the left, and the chunking mode on the right */
+.chunk-settings {
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+/* The chunks' textboxes, in a column that scrolls if they don't all fit. They grow if
+   there's space left over. The margin leaves room for a textbox's thicker border while
+   it's being used. */
+.chunk-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 10rem;
+  margin: 0.6rem -4px 0.8rem;
+  padding: 0 4px 2px;
+  overflow-y: auto;
+}
+
+.chunk {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.chunk[hidden] {
+  display: none;
+}
+
+.chunk .text-box {
+  flex: 1 0 5rem;
+  min-height: 0;
+  margin: 0.2rem 0 0;
 }
 
 .rounds-field {
@@ -626,8 +774,7 @@ input {
 }
 
 /* The scrolling areas inside of the large boxes */
-#text-input,
-#edit-text-input,
+textarea,
 #round-scroller {
   display: block;
   width: 100%;
@@ -643,8 +790,7 @@ input {
   line-height: 1.4;
 }
 
-#text-input,
-#edit-text-input {
+textarea {
   resize: none;
 }
 
@@ -827,6 +973,40 @@ button:disabled {
   scroll-padding-bottom: calc(var(--bottom-row-height) + 3.75rem);
 }
 
+/* If that still isn't enough space (a small window that is zoomed in far), the zoom
+   control gets its own row below the other buttons. app.js adds this class. */
+.bottom-row.stacked {
+  row-gap: 0.5rem;
+}
+
+.stacked .bottom-right {
+  display: contents;
+}
+
+.stacked #send-button {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.stacked #exit-button {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.stacked #zoom-control {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+
+.exit-row.stacked #zoom-control {
+  grid-row: 2;
+}
+
+.screen:has(.send-row.stacked) {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 6.5rem);
+}
+
 .exit-row {
   grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto auto;
 }
@@ -891,26 +1071,28 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Zoom control: stays the same size at every zoom level, so its buttons don't
-   move away from the mouse while zooming */
+/* Zoom control: grows and shrinks with the zoom level, like the other buttons */
 #zoom-control {
   display: flex;
   grid-column: 3;
   align-items: center;
   justify-self: end;
-  height: 46px;
-  font-size: 22.8px;
+  flex-shrink: 0;
+  height: 2.4rem;
+  font-size: var(--label-size);
 }
 
 #zoom-control button {
-  width: 46px;
-  height: 46px;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
   padding: 0;
   border-width: 1px;
 }
 
 #zoom-label {
-  width: 80px;
+  flex-shrink: 0;
+  width: 4.17rem;
   text-align: center;
 }
 
@@ -934,8 +1116,16 @@ dialog {
   color: var(--text-color);
 }
 
-#settings-dialog {
+#settings-dialog,
+#main-settings-dialog {
   width: min(39rem, 100vw - 2.5rem);
+}
+
+/* Both settings windows are always as tall as the app window allows, so they're the
+   same size and don't change when the tab does. Their menus scroll if they don't fit. */
+#settings-dialog .dialog-window,
+#main-settings-dialog .dialog-window {
+  height: calc(100vh - 2.5rem);
 }
 
 /* Dim everything behind the window */
@@ -1014,7 +1204,8 @@ dialog[open]::backdrop {
   text-align: center;
 }
 
-.session-field + .session-field {
+/* Add a gap between them, even if there are hidden inputs in between */
+.session-field ~ .session-field {
   margin-top: 0.6rem;
 }
 
@@ -1029,6 +1220,19 @@ dialog[open]::backdrop {
 #edit-session-dialog .text-box {
   height: 8rem;
   margin-bottom: 0;
+}
+
+/* In the Edit Session window, everything scrolls together instead of only the chunks */
+#edit-session-dialog .chunk-list {
+  flex: none;
+  min-height: 0;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+#edit-session-dialog .chunk .text-box {
+  flex: none;
+  height: 5rem;
 }
 
 .edit-session-buttons {
@@ -1087,6 +1291,7 @@ dialog[open]::backdrop {
    it doesn't fit */
 .settings-body {
   display: flex;
+  flex: 1;
   min-height: 0;
   padding: 0.25rem 1.25rem 1.25rem;
 }
@@ -1150,10 +1355,12 @@ dialog[open]::backdrop {
   border-left: 2px solid var(--border-color);
 }
 
-/* Sections of a menu */
+/* Sections of a menu: their names are larger than the text below them, so they
+   stand out. Long words can be split if they don't fit. */
 .settings-menu h2 {
+  overflow-wrap: anywhere;
   margin: 0 0 0.4rem;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
@@ -1163,6 +1370,127 @@ dialog[open]::backdrop {
 
 .settings-menu[hidden] {
   display: none;
+}
+
+/* A setting: its name on the left, and its textbox, switch, or button on the right */
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.25rem;
+}
+
+.setting + .setting {
+  margin-top: 0.4rem;
+}
+
+.setting label,
+.setting span {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Fade a setting that isn't used right now */
+.setting:has(input:disabled) {
+  opacity: 0.3;
+}
+
+/* Keybinds: a box with the keys, and a small button that removes them. The boxes are
+   the same width, unless one needs more space for its keys. When there
+   isn't enough space, the box shrinks and its text continues on the next line. */
+.keybind {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: min(10.5rem, 100%);
+  max-width: 100%;
+}
+
+.keybind .keybind-button {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 1.9rem;
+  padding: 0 0.5rem;
+  border-radius: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+/* While it's waiting for the user to press keys */
+.keybind .keybind-button.recording {
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}
+
+.keybind .clear-keybind-button {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-color: transparent;
+}
+
+/* Switches: a pill with a circle that slides to the right when it's on */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--border-color);
+  border-radius: 999px;
+  appearance: none;
+  background: var(--button-color);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--border-color);
+  transform: translateY(-50%);
+  transition: left 0.15s, background-color 0.15s;
+}
+
+.switch:checked {
+  background: var(--border-color);
+}
+
+.switch:checked::before {
+  left: calc(100% - 1.1rem);
+  background: var(--window-color);
+}
+
+.switch:focus {
+  box-shadow: none;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--border-color);
+  outline-offset: 2px;
+}
+
+/* Bottom of the Settings window, which is below both the tabs and the menu */
+.settings-footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.settings-footer .problems {
+  margin-top: 0;
 }
 
 /* When zoomed in too far to fit side by side, the tabs go above the menu */

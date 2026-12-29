@@ -1,9 +1,13 @@
 """
-Builds memorization sets from a chunk of text.
+Builds memorization sets from the text that the user wants to memorize.
 
 A memorization set is a list of rounds. Every round shows the same text, but
-with words blanked out. Each round blanks out all the words the previous round
-did, plus more, until the final round has every word blanked out.
+with words blanked out. Round 0 always shows the full text. There are two methods:
+    - Word removal: each round blanks out all the words the previous round did,
+      plus more, until the final round has every word blanked out.
+    - Chunking: the user splits the text into chunks, and there's a round for each
+      one. Depending on the mode, a round either blanks out only its own chunk, or
+      every chunk except its own.
 """
 
 import random
@@ -14,6 +18,13 @@ BLANK = "_____"
 # The seed used to randomize which words get removed. This will eventually be
 # chosen by the user.
 DEFAULT_SEED = 1
+
+# The chunking modes: round n either hides only chunk n, or shows only chunk n
+HIDE_MODE = "hide"
+SHOW_MODE = "show"
+
+# The most chunks that a text can be split into
+MAX_CHUNKS = 50
 
 
 # Splits a chunk of text into words on whitespace.
@@ -120,6 +131,52 @@ def build_memorization_set(text, num_rounds, seed=DEFAULT_SEED):
     for round_number in range(0, num_rounds + 1):
         num_removed = round(round_number * total_removable / num_rounds)
         removed_indices = set(removal_order[:num_removed])
+        rounds.append(build_round(words, removed_indices))
+    return rounds
+
+
+# Checks whether chunks and a chunking mode can be used to build a memorization set.
+# Inputs: chunks (any) - should be a list with the text of each chunk.
+#         mode (any) - should be HIDE_MODE or SHOW_MODE.
+# Output: bool - True if they can be used, which means that there's an allowed number
+#         of chunks and all of them contain words.
+def are_valid_chunks(chunks, mode):
+    return (
+        mode in (HIDE_MODE, SHOW_MODE)
+        and isinstance(chunks, list)
+        and 1 <= len(chunks) <= MAX_CHUNKS
+        and all(isinstance(chunk, str) and count_words(chunk) > 0 for chunk in chunks)
+    )
+
+
+# Builds a memorization set for chunking: one round for each chunk.
+# Inputs: chunks (list[str]) - the chunks of the text, in order.
+#         mode (str) - HIDE_MODE to blank out only the round's own chunk, or SHOW_MODE
+#             to blank out every other chunk.
+# Output: list[str] - the text for each round, with one more entry than there are
+#         chunks. Entry 0 is Round 0 (the full text). The chunks are joined into one
+#         paragraph.
+def build_chunk_set(chunks, mode):
+    if not are_valid_chunks(chunks, mode):
+        raise ValueError("The chunks or mode can't be used.")
+
+    # Join the words of all the chunks, and remember which words are in each chunk
+    words = []
+    chunk_indices = []
+    for chunk in chunks:
+        start = len(words)
+        words += split_into_words(chunk)
+        chunk_indices.append(set(range(start, len(words))))
+    removable_indices = set(find_removable_indices(words))
+
+    # Round 0 shows everything, and each of the others blanks out words based on its
+    # own chunk
+    rounds = [build_round(words, set())]
+    for indices in chunk_indices:
+        if mode == HIDE_MODE:
+            removed_indices = removable_indices & indices
+        else:
+            removed_indices = removable_indices - indices
         rounds.append(build_round(words, removed_indices))
     return rounds
 

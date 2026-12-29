@@ -51,23 +51,58 @@
   <!-- Sidebar's border, which can be dragged to resize it -->
   <div id="sidebar-border"></div>
 
-  <!-- Home screen: where the user enters the text, rounds, and seed -->
-  <main id="home-screen" class="screen">
+  <!-- Home screen: where the user enters what to memorize. "data-method" is the
+       memorization method, and style.css hides the parts that it doesn't use
+       ("words-only" or "chunks-only"). -->
+  <main id="home-screen" class="screen" data-method="words">
 
-    <!-- Seed (top right corner) -->
-    <div class="field seed-field">
-      <label for="seed-input">Seed:</label>
-      <input id="seed-input" type="text" inputmode="numeric" autocomplete="off">
+    <div class="top-row">
+      <!-- Memorization method (top center) -->
+      <div id="method-dropdown" class="dropdown" data-label="Memorization method" data-value="words">
+        <button id="method-dropdown-button" class="dropdown-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Memorization method: Word Removal">
+          <span class="dropdown-name">Word Removal</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg>
+        </button>
+        <div class="dropdown-options" role="listbox" aria-label="Memorization method">
+          <button type="button" role="option" data-value="words" aria-selected="true">Word Removal</button>
+          <button type="button" role="option" data-value="chunks" aria-selected="false">Chunking</button>
+        </div>
+      </div>
+
+      <!-- Seed (top right corner) -->
+      <div class="field seed-field words-only">
+        <label for="seed-input">Seed:</label>
+        <input id="seed-input" type="text" inputmode="numeric" autocomplete="off">
+      </div>
     </div>
 
-    <!-- Text to memorize (center) -->
-    <label for="text-input">Input Text:</label>
-    <div class="text-box">
+    <!-- Chunking: the number of chunks and the mode, above a textbox for each chunk -->
+    <div class="field chunk-settings chunks-only">
+      <div class="field">
+        <label for="chunks-input">Number of Chunks:</label>
+        <input id="chunks-input" type="text" inputmode="numeric" autocomplete="off" value="3">
+      </div>
+      <div id="mode-dropdown" class="dropdown" data-label="Chunking mode" data-value="hide">
+        <button id="mode-dropdown-button" class="dropdown-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Chunking mode: Hide One">
+          <span class="dropdown-name">Hide One</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg>
+        </button>
+        <div class="dropdown-options" role="listbox" aria-label="Chunking mode">
+          <button type="button" role="option" data-value="hide" aria-selected="true">Hide One</button>
+          <button type="button" role="option" data-value="show" aria-selected="false">Show One</button>
+        </div>
+      </div>
+    </div>
+    <div id="chunk-list" class="chunk-list chunks-only"></div>
+
+    <!-- Word removal: the text to memorize (center) -->
+    <label class="words-only" for="text-input">Input Text:</label>
+    <div class="text-box words-only">
       <textarea id="text-input" spellcheck="false"></textarea>
     </div>
 
     <!-- Number of rounds (below the main textbox) -->
-    <div class="field rounds-field">
+    <div class="field rounds-field words-only">
       <label for="rounds-input">Number of Rounds:</label>
       <input id="rounds-input" type="text" inputmode="numeric" autocomplete="off">
     </div>
@@ -75,7 +110,7 @@
     <!-- Messages about inputs that need to be fixed (hidden when empty) -->
     <div id="problems" class="problems" role="alert"></div>
 
-    <!-- Start button (below the number of rounds) -->
+    <!-- Start button (bottom center) -->
     <div class="bottom-row send-row">
       <button id="send-button" class="main-button" type="button">Start</button>
 
@@ -145,6 +180,7 @@
     <!-- Dropdown: each option is a button -->
     <div id="menu-options">
       <button id="ui-settings-button" type="button">UI Settings</button>
+      <button id="main-settings-button" type="button">Settings</button>
     </div>
   </div>
 
@@ -408,6 +444,262 @@
     </div>
   </dialog>
 
+  <!-- Settings window: has the same layout as the UI Settings window, but without
+       shortcuts -->
+  <dialog id="main-settings-dialog" aria-labelledby="main-settings-title">
+    <form id="main-settings-form" class="dialog-window" novalidate>
+
+      <!-- Title and close button -->
+      <div class="dialog-header">
+        <h1 id="main-settings-title">Settings</h1>
+        <button id="main-settings-close-button" class="icon-button" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-body">
+
+        <!-- Tabs: each one shows the menu named in its "aria-controls" -->
+        <div class="settings-tabs" role="tablist" aria-label="Settings">
+          <button id="start-tab" type="button" role="tab" aria-selected="true" aria-controls="start-menu">Starting Window</button>
+          <button id="past-text-tab" type="button" role="tab" aria-selected="false" aria-controls="past-text-menu">Past Text</button>
+          <button id="keybinds-tab" type="button" role="tab" aria-selected="false" aria-controls="keybinds-menu">Keybinds</button>
+        </div>
+
+        <!-- Starting Window menu -->
+        <div id="start-menu" class="settings-menu" role="tabpanel" aria-labelledby="start-tab">
+          <section>
+            <h2>Rounds and Seed</h2>
+            <div class="setting">
+              <label for="default-rounds-input">Default Number of Rounds</label>
+              <input id="default-rounds-input" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="setting">
+              <label for="default-seed-input">Default Seed</label>
+              <input id="default-seed-input" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="setting">
+              <label for="random-seed-switch">Random Seed Each Time</label>
+              <input id="random-seed-switch" class="switch" type="checkbox" role="switch">
+            </div>
+          </section>
+          <section>
+            <h2>Zoom</h2>
+            <div class="setting">
+              <label for="remember-zoom-switch">Remember Zoom Level</label>
+              <input id="remember-zoom-switch" class="switch" type="checkbox" role="switch">
+            </div>
+          </section>
+        </div>
+
+        <!-- Past Text menu -->
+        <div id="past-text-menu" class="settings-menu" role="tabpanel" aria-labelledby="past-text-tab" hidden>
+          <section>
+            <h2>Autosave</h2>
+            <div class="setting">
+              <label for="max-past-texts-input">Texts to Keep (0 to 20)</label>
+              <input id="max-past-texts-input" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+          </section>
+          <section>
+            <h2>Clear</h2>
+            <div class="setting">
+              <span id="clear-past-texts-label">Clear Past Texts</span>
+              <button id="clear-past-texts-button" type="button" aria-describedby="clear-past-texts-label">Clear</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Keybinds menu: each "data-action" is an action in settings.py. The keybinds
+             are filled in by app.js. -->
+        <div id="keybinds-menu" class="settings-menu" role="tabpanel" aria-labelledby="keybinds-tab" hidden>
+          <section>
+            <h2>Main Window</h2>
+            <div class="setting" data-action="start">
+              <span>Start</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Start">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="save_session">
+              <span>Save Session</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Save Session">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="switch_method">
+              <span>Switch Method</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Switch Method">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="switch_mode">
+              <span>Switch Chunking Mode</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Switch Chunking Mode">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Memorization Window</h2>
+            <div class="setting" data-action="previous_round">
+              <span>Previous Round</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Previous Round">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="next_round">
+              <span>Next Round</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Next Round">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="first_round">
+              <span>First Round</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of First Round">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="last_round">
+              <span>Last Round</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Last Round">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="peek">
+              <span>Peek at Full Text (hold)</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Peek at Full Text (hold)">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="exit">
+              <span>Exit</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Exit">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Both Windows</h2>
+            <div class="setting" data-action="zoom_in">
+              <span>Zoom In</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Zoom In">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="zoom_out">
+              <span>Zoom Out</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Zoom Out">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="zoom_reset">
+              <span>Reset Zoom</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Reset Zoom">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="sidebar">
+              <span>Open or Close Sidebar</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Open or Close Sidebar">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="settings">
+              <span>Settings</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of Settings">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting" data-action="ui_settings">
+              <span>UI Settings</span>
+              <div class="keybind">
+                <button class="keybind-button" type="button"></button>
+                <button class="clear-keybind-button icon-button" type="button" aria-label="Remove the keybind of UI Settings">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Reset</h2>
+            <div class="setting">
+              <span id="reset-keybinds-label">Reset Keybinds</span>
+              <button id="reset-keybinds-button" type="button" aria-describedby="reset-keybinds-label">Reset</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Messages about settings that need to be fixed, and Apply Changes -->
+      <div class="settings-footer">
+        <div id="main-settings-problems" class="problems" role="alert"></div>
+        <button id="main-settings-submit-button" class="main-button" type="submit">Apply Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Asks the user to confirm a change from the Settings window -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-window">
+      <div class="dialog-header">
+        <h1 id="confirm-title"></h1>
+      </div>
+      <div class="dialog-body">
+        <p id="confirm-message"></p>
+        <div class="dialog-buttons">
+          <button id="confirm-cancel-button" type="button">Cancel</button>
+          <button id="confirm-continue-button" class="main-button" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Card for a custom theme, which app.js copies for each one. It's the same
        as a default theme's card, but with an edit button on top of it. -->
   <template id="custom-theme-template">
@@ -486,12 +778,20 @@
   </template>
 
   <!-- Card for a saved session, which app.js copies for each one -->
+  <template id="chunk-template">
+    <div class="chunk">
+      <label></label>
+      <div class="text-box">
+        <textarea spellcheck="false"></textarea>
+      </div>
+    </div>
+  </template>
   <template id="session-template">
     <div class="session">
       <button class="session-card" type="button">
         <span class="session-name"></span>
-        <span class="session-rounds"></span>
-        <span class="session-seed"></span>
+        <span class="session-size"></span>
+        <span class="session-detail"></span>
         <span class="session-text"></span>
       </button>
       <button class="edit-session-button icon-button" type="button">
@@ -522,7 +822,7 @@
 
   <!-- Edit Session window -->
   <dialog id="edit-session-dialog" aria-labelledby="edit-session-title">
-    <form id="edit-session-form" class="dialog-window" novalidate>
+    <form id="edit-session-form" class="dialog-window" data-method="words" novalidate>
       <div class="dialog-header">
         <h1 id="edit-session-title">Edit Session</h1>
         <button id="edit-session-close-button" class="icon-button" type="button" aria-label="Close">
@@ -534,18 +834,41 @@
           <label for="edit-name-input">Session Name:</label>
           <input id="edit-name-input" class="session-name-input" type="text" maxlength="100" spellcheck="false" autocomplete="off" autofocus>
         </div>
-        <div class="field session-field">
+
+        <!-- Word removal -->
+        <div class="field session-field words-only">
           <label for="edit-rounds-input">Number of Rounds:</label>
           <input id="edit-rounds-input" type="text" inputmode="numeric" autocomplete="off">
         </div>
-        <div class="field session-field">
+        <div class="field session-field words-only">
           <label for="edit-seed-input">Seed:</label>
           <input id="edit-seed-input" type="text" inputmode="numeric" autocomplete="off">
         </div>
-        <label for="edit-text-input">Input Text:</label>
-        <div class="text-box">
+        <label class="words-only" for="edit-text-input">Input Text:</label>
+        <div class="text-box words-only">
           <textarea id="edit-text-input" spellcheck="false"></textarea>
         </div>
+
+        <!-- Chunking -->
+        <div class="field session-field chunks-only">
+          <label for="edit-chunks-input">Number of Chunks:</label>
+          <input id="edit-chunks-input" type="text" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="field session-field chunks-only">
+          <label for="edit-mode-dropdown-button">Mode:</label>
+          <div id="edit-mode-dropdown" class="dropdown" data-label="Chunking mode" data-value="hide">
+            <button id="edit-mode-dropdown-button" class="dropdown-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Chunking mode: Hide One">
+              <span class="dropdown-name">Hide One</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg>
+            </button>
+            <div class="dropdown-options" role="listbox" aria-label="Chunking mode">
+              <button type="button" role="option" data-value="hide" aria-selected="true">Hide One</button>
+              <button type="button" role="option" data-value="show" aria-selected="false">Show One</button>
+            </div>
+          </div>
+        </div>
+        <div id="edit-chunk-list" class="chunk-list chunks-only"></div>
+
         <div id="edit-session-problems" class="problems" role="alert"></div>
 
         <!-- Apply Changes in the center, and the delete button in the corner -->

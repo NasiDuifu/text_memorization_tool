@@ -7,7 +7,11 @@ The sessions are stored as a list, from newest to oldest. Each one is a dict wit
     - "num_rounds": the number of rounds.
     - "seed": the seed.
 
-All of these are stored as text, including the numbers. The page can't store very
+A session that uses chunking has these instead of the text, rounds, and seed:
+    - "chunks": a list with the text of each chunk.
+    - "mode": the chunking mode, which is described in memorization_sets.py.
+
+Everything is stored as text, including the numbers. The page can't store very
 large numbers exactly, so a large seed could change otherwise.
 """
 
@@ -16,13 +20,23 @@ import re
 import shutil
 from pathlib import Path
 
+from memorization_sets import are_valid_chunks
+
 # Where the sessions are saved: the same folder as the settings
 SESSIONS_PATH = Path.home() / ".text_memorization_tool" / "sessions.json"
 
-# The parts of a session, and what its numbers look like
+# The parts of a session for each method, and what its numbers look like
 SESSION_KEYS = ("name", "text", "num_rounds", "seed")
+CHUNK_SESSION_KEYS = ("name", "chunks", "mode")
 ROUNDS_PATTERN = re.compile(r"[1-9][0-9]*")
 SEED_PATTERN = re.compile(r"-?[0-9]+")
+
+
+# Gets the names of the parts that a session has, which depend on its method.
+# Input:  session (dict) - the session.
+# Output: tuple[str] - the names of its parts.
+def get_session_keys(session):
+    return CHUNK_SESSION_KEYS if "chunks" in session else SESSION_KEYS
 
 
 # Checks whether a saved session is complete, since the file could be damaged or
@@ -30,9 +44,14 @@ SEED_PATTERN = re.compile(r"-?[0-9]+")
 # Input:  session (any) - the session to check.
 # Output: bool - True if it can be used.
 def is_valid_session(session):
+    if not isinstance(session, dict):
+        return False
+    if "chunks" in session:
+        return isinstance(session.get("name"), str) and are_valid_chunks(
+            session["chunks"], session.get("mode")
+        )
     return (
-        isinstance(session, dict)
-        and all(isinstance(session.get(key), str) for key in SESSION_KEYS)
+        all(isinstance(session.get(key), str) for key in SESSION_KEYS)
         and ROUNDS_PATTERN.fullmatch(session["num_rounds"]) is not None
         and SEED_PATTERN.fullmatch(session["seed"]) is not None
     )
@@ -54,7 +73,7 @@ def read_sessions():
     if not isinstance(saved, list):
         return [], True
     sessions = [
-        {key: session[key] for key in SESSION_KEYS}
+        {key: session[key] for key in get_session_keys(session)}
         for session in saved
         if is_valid_session(session)
     ]
