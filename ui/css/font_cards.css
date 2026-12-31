@@ -1,0 +1,82 @@
+/*
+ * The Font menu in the UI Settings window: the cards of the fonts, and the search line.
+ */
+
+/* Font cards: one on each row, with the font's name and the alphabet */
+.font-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.font-card,
+.font-card:hover:enabled {
+  border-color: var(--border-color);
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+.font-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border-radius: 0.8rem;
+  font-family: var(--font), var(--blank-fonts);
+  font-size: 1.1rem;
+  text-align: left;
+}
+
+.font-card[aria-pressed="true"] {
+  padding: calc(0.35rem - 1.8px) calc(0.6rem - 1.8px) calc(0.5rem - 1.8px);
+  border-width: 3.8px;
+}
+
+/* Long font names continue on the next line when zoomed in */
+.font-name {
+  white-space: normal;
+}
+
+.font-name .icon {
+  flex-shrink: 0;
+}
+
+/* The alphabet is always on one line. "--fit-size" is the largest size that fits,
+   which is calculated in font_menu.js. */
+.font-sample {
+  display: block;
+  height: 1.5rem;
+  overflow: hidden;
+  font-size: min(1rem, var(--fit-size, 1rem));
+  font-weight: 400;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+/* Hide the alphabet of an installed font until the font has loaded */
+.font-loading .font-sample {
+  visibility: hidden;
+}
+
+/* Search line for the installed fonts */
+.font-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.font-search input {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Message shown when there are no installed fonts to show */
+#font-message {
+  margin: 0;
+}
+
+#font-message:empty {
+  display: none;
+}

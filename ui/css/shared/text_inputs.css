@@ -1,0 +1,72 @@
+/*
+ * Textboxes and their labels: small ones that are a line to write on, and large ones that
+ * are a rounded box.
+ */
+
+/* Labels are slightly bold, so they stand out from the text being memorized */
+label {
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+
+/* Labels with a textbox or buttons next to them. They only go on separate lines
+   if there isn't enough space. */
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Small textboxes: a line to write on, like the blanks in the rounds */
+input {
+  width: 6rem;
+  padding: 0.2rem 0.4rem;
+  border: none;
+  border-bottom: 2px solid var(--border-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--label-size);
+  text-align: center;
+}
+
+/* Large rounded boxes: the input text box takes up all of the space left in the
+   window. The padding keeps the scrollbar clear of the rounded corners. */
+.text-box {
+  flex: 1 1 0;
+  min-height: 77px;
+  margin: 0.4rem 0 1rem;
+  padding: 0.4rem;
+  border: 3.8px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--box-color);
+}
+
+/* The scrolling area inside of a large box */
+textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.4rem;
+  overflow-y: auto;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  resize: none;
+}
+
+/* Thicken the border or line of whichever textbox is being used. A shadow is
+   used so that nothing moves when it changes. */
+.text-box:focus-within {
+  box-shadow: 0 0 0 1px var(--border-color);
+}
+
+input:focus {
+  outline: none;
+  box-shadow: 0 1px 0 var(--border-color);
+}

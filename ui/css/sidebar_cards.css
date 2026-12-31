@@ -1,0 +1,66 @@
+/*
+ * The cards of past texts and sessions in the sidebar.
+ */
+
+/* Cards for past texts and sessions: like the theme cards, but in the current
+   theme's colors */
+.sidebar-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.25rem 0 4px;
+}
+
+.sidebar-cards:empty {
+  display: none;
+}
+
+.past-text-card,
+.past-text-card:hover:enabled,
+.session-card,
+.session-card:hover:enabled {
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+.past-text-card,
+.session-card {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border-radius: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.past-text-card {
+  padding: 0.4rem 0.6rem;
+}
+
+.past-text-card:hover:enabled {
+  transform: translateY(-0.15rem);
+}
+
+.past-text-card:active:enabled {
+  transform: scale(0.95);
+}
+
+/* Each piece is on one line, which ends in "..." if it doesn't fit */
+.past-text-card span,
+.session-card span {
+  display: block;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card .session-name {
+  margin-bottom: 0.1rem;
+  padding-right: 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}

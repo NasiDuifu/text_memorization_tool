@@ -1,0 +1,45 @@
+/*
+ * The inputs for chunking, which are on the home screen and in the Edit Session window.
+ */
+
+/* Hide the inputs that the selected memorization method doesn't use */
+[data-method="chunks"] .words-only,
+[data-method="words"] .chunks-only {
+  display: none;
+}
+
+/* Number of chunks on the left, and the chunking mode on the right */
+.chunk-settings {
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+/* The chunks' textboxes, in a column that scrolls if they don't all fit. They grow if
+   there's space left over. The margin leaves room for a textbox's thicker border while
+   it's being used. */
+.chunk-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 10rem;
+  margin: 0.6rem -4px 0.8rem;
+  padding: 0 4px 2px;
+  overflow-y: auto;
+}
+
+.chunk {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.chunk[hidden] {
+  display: none;
+}
+
+.chunk .text-box {
+  flex: 1 0 5rem;
+  min-height: 0;
+  margin: 0.2rem 0 0;
+}

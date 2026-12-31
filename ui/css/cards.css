@@ -1,0 +1,84 @@
+/*
+ * What the cards of themes, fonts, past texts, and sessions have in common. The rest is in
+ * theme_cards.css, font_cards.css, and sidebar_cards.css.
+ */
+
+/* Lift the card that's pointed at, and shrink it slightly while it's pressed */
+.theme-card:hover:enabled,
+.font-card:hover:enabled {
+  transform: translateY(-0.15rem);
+}
+
+.theme-card:active:enabled,
+.font-card:active:enabled {
+  transform: scale(0.95);
+}
+
+/* Name in the top left, and the check mark in the top right */
+.theme-name,
+.font-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Only the current theme's and font's cards have a check mark and a thicker border. Its
+   padding is smaller by the same amount, so its contents don't move. */
+.theme-card .icon,
+.font-card .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  visibility: hidden;
+}
+
+.theme-card[aria-pressed="true"] .icon,
+.font-card[aria-pressed="true"] .icon {
+  visibility: visible;
+}
+
+/* Cards with an edit button, which is on top of the card's top right corner. The whole
+   card is lifted or shrunk, so the edit button moves with it. */
+.custom-theme,
+.session {
+  position: relative;
+  transition: transform 0.15s;
+}
+
+.custom-theme:hover,
+.session:hover {
+  transform: translateY(-0.15rem);
+}
+
+.custom-theme:has(.theme-card:active),
+.session:has(.session-card:active) {
+  transform: scale(0.95);
+}
+
+.custom-theme .theme-card:hover:enabled,
+.custom-theme .theme-card:active:enabled,
+.session-card:active:enabled {
+  transform: none;
+}
+
+/* Edit button: in the colors of the theme it edits, or the current theme's colors
+   for a session */
+.edit-theme-button,
+.edit-session-button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-color: var(--main-color);
+  background: var(--background-color);
+  color: var(--main-color);
+}
+
+.edit-theme-button:hover:enabled,
+.edit-session-button:hover:enabled {
+  background: var(--main-color);
+  color: var(--background-color);
+}

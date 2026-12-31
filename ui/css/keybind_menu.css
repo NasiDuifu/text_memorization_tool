@@ -1,0 +1,38 @@
+/*
+ * The Keybinds menu in the Settings window.
+ */
+
+/* Keybinds: a box with the keys, and a small button that removes them. The boxes are
+   the same width, unless one needs more space for its keys. When there
+   isn't enough space, the box shrinks and its text continues on the next line. */
+.keybind {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: min(10.5rem, 100%);
+  max-width: 100%;
+}
+
+.keybind .keybind-button {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 1.9rem;
+  padding: 0 0.5rem;
+  border-radius: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+/* While it's waiting for the user to press keys */
+.keybind .keybind-button.recording {
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}
+
+.keybind .clear-keybind-button {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-color: transparent;
+}

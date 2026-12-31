@@ -1,0 +1,63 @@
+/*
+ * The memorization screen, except for its bottom row.
+ */
+
+/* The round number looks like the label that it's in, but underlined. It's just
+   wide enough for the last round's number, so the arrow buttons don't move when
+   the round changes. The number of digits and the width of the widest one are set
+   in rounds.js. The extra pixels leave room for the typing cursor. */
+#round-label {
+  font-size: var(--label-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#round-input {
+  width: calc(var(--round-digits, 1) * var(--digit-width, 0.6em) + 3px);
+  padding: 0;
+  font-weight: 600;
+}
+
+/* The round text box is only as tall as its text, and is centered in the space
+   left in the window. Once it fills that space, its text scrolls instead. */
+#memorization-screen .text-box {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0;
+}
+
+/* Put the arrow buttons and round label in line with the menu button, which is
+   closer to the corner than the rest of the screen, and leave room for it on
+   the left. The bottom margin keeps a gap above the round text box when it's at
+   its tallest. */
+#memorization-screen .field {
+  margin: -0.75rem 0 1rem 2.5rem;
+  transition: margin 0.2s ease;
+}
+
+/* The menu button is above the sidebar while it's open, so it doesn't need room */
+.sidebar-open #memorization-screen .field {
+  margin-left: 0;
+}
+
+/* The scrolling area inside of the round text box, with text like in a textbox. This
+   centers the round text. Automatic margins share out the leftover space, so
+   text that is too tall to fit starts at the top and scrolls instead. Lines
+   only wrap at spaces, so a single blank is never split across two lines. */
+#round-scroller {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  padding: 1.1rem 0.4rem;
+  overflow-y: auto;
+  outline: none;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+#round-text {
+  margin: auto;
+  text-align: center;
+}

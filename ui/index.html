@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Text Memorization Tool</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
             <div class="section-contents">
               <p id="no-sessions-message">Nothing saved yet.</p>
 
-              <!-- Cards of the saved sessions (added by app.js) -->
+              <!-- Cards of the saved sessions (added by sessions.js) -->
               <div id="session-cards" class="sidebar-cards"></div>
             </div>
           </div>
@@ -39,7 +39,7 @@
             <div class="section-contents">
               <p id="no-past-texts-message">Nothing saved yet.</p>
 
-              <!-- Cards of the texts used lately (added by app.js) -->
+              <!-- Cards of the texts used lately (added by past_texts.js) -->
               <div id="past-text-cards" class="sidebar-cards"></div>
             </div>
           </div>
@@ -52,7 +52,7 @@
   <div id="sidebar-border"></div>
 
   <!-- Home screen: where the user enters what to memorize. "data-method" is the
-       memorization method, and style.css hides the parts that it doesn't use
+       memorization method, and chunk_inputs.css hides the parts that it doesn't use
        ("words-only" or "chunks-only"). -->
   <main id="home-screen" class="screen" data-method="words">
 
@@ -118,7 +118,7 @@
       <div class="bottom-right">
         <button id="save-session-button" type="button">Save Session</button>
 
-        <!-- Zoom control (bottom right): app.js moves it to the screen being shown -->
+        <!-- Zoom control (bottom right): screens.js moves it to the screen being shown -->
         <div id="zoom-control">
           <button id="zoom-out-button" type="button" aria-label="Zoom out">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg>
@@ -229,7 +229,7 @@
           </div>
         </div>
 
-        <!-- Themes menu: the colors of each "data-theme" are in style.css. Each
+        <!-- Themes menu: the colors of each "data-theme" are in themes.css. Each
              card has the theme's name, and a small text box with two lines that
              shows what the theme looks like. -->
         <div id="themes-menu" class="settings-menu" role="tabpanel" aria-labelledby="themes-tab">
@@ -339,7 +339,7 @@
             </div>
           </section>
 
-          <!-- Custom themes: their cards are added by app.js, before the + button -->
+          <!-- Custom themes: their cards are added by themes.js, before the + button -->
           <section id="custom-themes">
             <h2>Custom Themes</h2>
             <div class="theme-cards">
@@ -350,7 +350,7 @@
           </section>
         </div>
 
-        <!-- Font menu: the font of each "data-font" is in style.css. Each card has
+        <!-- Font menu: the font of each "data-font" is in fonts.css. Each card has
              the font's name, and the alphabet written in that font. -->
         <div id="font-menu" class="settings-menu" role="tabpanel" aria-labelledby="font-tab" hidden>
           <section id="default-fonts">
@@ -429,7 +429,7 @@
             </div>
           </section>
 
-          <!-- Installed fonts: their cards are added by app.js -->
+          <!-- Installed fonts: their cards are added by font_menu.js -->
           <section id="installed-fonts">
             <h2>Installed Fonts</h2>
             <div class="font-search">
@@ -510,8 +510,8 @@
           </section>
         </div>
 
-        <!-- Keybinds menu: each "data-action" is an action in settings.py. The keybinds
-             are filled in by app.js. -->
+        <!-- Keybinds menu: each "data-action" is an action in storage/keybinds.py.
+             The keybinds are filled in by keybind_menu.js. -->
         <div id="keybinds-menu" class="settings-menu" role="tabpanel" aria-labelledby="keybinds-tab" hidden>
           <section>
             <h2>Main Window</h2>
@@ -700,7 +700,7 @@
     </div>
   </dialog>
 
-  <!-- Card for a custom theme, which app.js copies for each one. It's the same
+  <!-- Card for a custom theme, which themes.js copies for each one. It's the same
        as a default theme's card, but with an edit button on top of it. -->
   <template id="custom-theme-template">
     <div class="custom-theme">
@@ -720,7 +720,7 @@
     </div>
   </template>
 
-  <!-- Card for an installed font, which app.js copies for each one. The alphabet
+  <!-- Card for an installed font, which font_menu.js copies for each one. The alphabet
        is hidden until its font has loaded. -->
   <template id="installed-font-template">
     <button class="font-card font-loading" type="button" aria-pressed="false">
@@ -772,12 +772,12 @@
     </form>
   </dialog>
 
-  <!-- Card for a past text, which app.js copies for each one -->
+  <!-- Card for a past text, which past_texts.js copies for each one -->
   <template id="past-text-template">
     <button class="past-text-card" type="button"><span></span></button>
   </template>
 
-  <!-- Card for a saved session, which app.js copies for each one -->
+  <!-- Card for a saved session, which sessions.js copies for each one -->
   <template id="chunk-template">
     <div class="chunk">
       <label></label>
@@ -930,6 +930,7 @@
     </div>
   </dialog>
 
-  <script src="app.js"></script>
+  <!-- What happens when the user clicks, types, or zooms -->
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

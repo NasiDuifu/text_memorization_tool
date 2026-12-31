@@ -1,0 +1,62 @@
+/*
+ * The Save Session and Edit Session windows.
+ */
+
+/* Textboxes in the Save Session and Edit Session windows, with the button centered
+   below them */
+.session-field {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Add a gap between them, even if there are hidden inputs in between */
+.session-field ~ .session-field {
+  margin-top: 0.6rem;
+}
+
+.session-field input {
+  max-width: 100%;
+}
+
+.session-field .session-name-input {
+  width: 14rem;
+}
+
+#edit-session-dialog .text-box {
+  height: 8rem;
+  margin-bottom: 0;
+}
+
+/* In the Edit Session window, everything scrolls together instead of only the chunks */
+#edit-session-dialog .chunk-list {
+  flex: none;
+  min-height: 0;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+#edit-session-dialog .chunk .text-box {
+  flex: none;
+  height: 5rem;
+}
+
+.edit-session-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 8px;
+  margin-top: 1.25rem;
+}
+
+#edit-session-submit-button {
+  grid-column: 2;
+  padding: 0 1rem;
+}
+
+#delete-session-button {
+  justify-self: end;
+}
+
+#session-submit-button {
+  display: flex;
+  margin: 1.25rem auto 0;
+}

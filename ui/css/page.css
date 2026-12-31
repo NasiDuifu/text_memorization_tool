@@ -1,0 +1,58 @@
+/*
+ * The whole window: the sizes that several files use, and the page that holds the sidebar
+ * and the two screens.
+ */
+
+/* Text size of the labels, small textboxes, and buttons. This is 22.8 pixels
+   at 100% zoom, to match the zoom label. */
+:root {
+  --label-size: 1.1875rem;
+}
+
+/* Sizes that are used in more than one place: the sidebar's width is set in
+   sidebar_width.js, and the bottom row is as tall as the zoom control (46 pixels at
+   100% zoom) */
+:root {
+  --sidebar-width: 0px;
+  --bottom-row-height: 2.4rem;
+}
+
+/* Make sizes include padding and borders */
+* {
+  box-sizing: border-box;
+}
+
+/* Window: the sidebar is on the left, and the current screen fills the rest */
+body {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--window-color);
+  color: var(--text-color);
+  font-family: var(--font), var(--blank-fonts);
+}
+
+/* Screens: everything is stacked in a column that fills the space next to the
+   sidebar. If it can't all fit (a small window that is zoomed in far), the screen
+   scrolls. The scroll padding keeps a textbox that's selected with the keyboard
+   from ending up behind the bottom row. */
+.screen {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 1rem);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  padding: 1.25rem 1.25rem 0;
+  overflow-y: auto;
+}
+
+.screen > * {
+  flex-shrink: 0;
+}
+
+/* Hide the screen that isn't being shown */
+.screen[hidden] {
+  display: none;
+}

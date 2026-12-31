@@ -1,0 +1,79 @@
+/*
+ * The cards in the Themes menu. Each one is shown in its own theme's colors.
+ */
+
+/* Theme cards: each one is shown in its own theme's colors */
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
+  gap: 0.65rem;
+}
+
+.theme-card,
+.theme-card:hover:enabled {
+  border-color: var(--main-color);
+  background: var(--background-color);
+  color: var(--main-color);
+}
+
+.theme-card {
+  display: block;
+  height: auto;
+  padding: 0.35rem 0.5rem 0.5rem;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+}
+
+.theme-card[aria-pressed="true"] {
+  padding: calc(0.35rem - 1.8px) calc(0.5rem - 1.8px) calc(0.5rem - 1.8px);
+  border-width: 3.8px;
+}
+
+/* Small version of the main textbox, with a full line of text and a third of
+   a line. The lines are drawn as borders, because borders always have the same
+   thickness on the screen, while thin boxes can be rounded differently. */
+.theme-preview {
+  display: block;
+  padding: 0.5rem 0.5rem 0.6rem;
+  border: 2px solid var(--main-color);
+  border-radius: 0.5rem;
+}
+
+.theme-preview span {
+  display: block;
+  border-top: 0.16rem solid var(--main-color);
+}
+
+.theme-preview span + span {
+  width: calc(100% / 3);
+  margin-top: 0.4rem;
+}
+
+.custom-theme .theme-card {
+  width: 100%;
+}
+
+.custom-theme .theme-name {
+  justify-content: flex-start;
+  gap: 0.1rem;
+  padding-right: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.4rem;
+}
+
+.custom-theme .theme-name .icon {
+  flex-shrink: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.theme-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Button for adding a theme: centered in the space of the next card */
+#add-theme-button {
+  align-self: center;
+  margin: 0.5rem 0;
+}

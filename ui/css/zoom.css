@@ -1,0 +1,29 @@
+/*
+ * The zoom control.
+ */
+
+/* Zoom control: grows and shrinks with the zoom level, like the other buttons */
+#zoom-control {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  flex-shrink: 0;
+  height: 2.4rem;
+  font-size: var(--label-size);
+}
+
+#zoom-control button {
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border-width: 1px;
+}
+
+#zoom-label {
+  flex-shrink: 0;
+  width: 4.17rem;
+  font-weight: 600;
+  text-align: center;
+}

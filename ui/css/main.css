@@ -1,0 +1,42 @@
+/*
+ * Opens all of the styles. This is the only one that index.html opens.
+ *
+ * The order matters: if two rules are equally specific, the later one is used. That's
+ * why the shared parts come first, and the files that adjust them come after.
+ *
+ * Sizes in "rem" grow and shrink with the zoom level (1rem is 19.2 pixels at 100% zoom).
+ * Sizes in "px" always stay the same.
+ */
+
+/* The whole page */
+@import url("fonts.css");
+@import url("themes.css");
+@import url("page.css");
+
+/* Parts that can be used in other pages, along with the colors in themes.css and the
+   sizes in page.css */
+@import url("shared/text_inputs.css");
+@import url("shared/buttons.css");
+@import url("shared/dropdowns.css");
+@import url("shared/messages.css");
+@import url("shared/switches.css");
+@import url("shared/windows.css");
+
+/* The menu, sidebar, and screens */
+@import url("cards.css");
+@import url("menu.css");
+@import url("sidebar.css");
+@import url("sidebar_cards.css");
+@import url("home_screen.css");
+@import url("chunk_inputs.css");
+@import url("memorization_screen.css");
+@import url("zoom.css");
+@import url("bottom_row.css");
+
+/* The windows */
+@import url("session_windows.css");
+@import url("theme_window.css");
+@import url("settings_windows.css");
+@import url("keybind_menu.css");
+@import url("theme_cards.css");
+@import url("font_cards.css");

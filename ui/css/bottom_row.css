@@ -1,0 +1,122 @@
+/*
+ * The row of buttons at the bottom of each screen. js/screens.js chooses its layout.
+ */
+
+.exit-row {
+  margin-top: 1rem;
+}
+
+/* Bottom row of each screen: in line with the sidebar button, with the zoom
+   control on the right. It stays at the bottom of the window when the screen
+   scrolls, and covers what's behind it. The negative margins cover the screen's
+   padding as well. */
+.bottom-row {
+  --sidebar-button-space: 2rem;
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  align-items: center;
+  min-height: calc(var(--bottom-row-height) + 0.5rem);
+  margin-right: -1.25rem;
+  margin-left: -1.25rem;
+  padding: 0 1.25rem 0.5rem;
+  background: var(--window-color);
+}
+
+/* The buttons on the right, which end with the zoom control */
+.bottom-right {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+/* The Start button is in the center, unless the buttons on the right need the space.
+   The first column always leaves room for the sidebar button. */
+.send-row {
+  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto minmax(max-content, 1fr);
+  margin-top: 0.8rem;
+}
+
+#send-button {
+  grid-column: 2;
+}
+
+#save-session-button {
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+/* If the buttons don't fit side by side, the Save Session button goes above the
+   others. screens.js adds this class. */
+.send-row.split {
+  row-gap: 0.5rem;
+}
+
+.split .bottom-right {
+  display: contents;
+}
+
+.split #save-session-button {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.split #send-button,
+.split #zoom-control {
+  grid-row: 2;
+}
+
+.split #zoom-control {
+  margin-left: 8px;
+}
+
+.screen:has(.split) {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 3.75rem);
+}
+
+/* If that still isn't enough space (a small window that is zoomed in far), the zoom
+   control gets its own row below the other buttons. screens.js adds this class. */
+.bottom-row.stacked {
+  row-gap: 0.5rem;
+}
+
+.stacked .bottom-right {
+  display: contents;
+}
+
+.stacked #send-button {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.stacked #exit-button {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.stacked #zoom-control {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+
+.exit-row.stacked #zoom-control {
+  grid-row: 2;
+}
+
+.screen:has(.send-row.stacked) {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 6.5rem);
+}
+
+.exit-row {
+  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto auto;
+}
+
+/* The sidebar button is below the sidebar while it's open, so it doesn't need room */
+.sidebar-open .bottom-row {
+  --sidebar-button-space: 0px;
+}

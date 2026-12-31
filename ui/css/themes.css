@@ -1,0 +1,116 @@
+/*
+ * The colors of the themes, and what each color is used for. The cards for choosing a theme
+ * are in theme_cards.css.
+ */
+
+/* The colors that make up a theme. Declaring them as colors allows them to fade
+   smoothly when the theme changes. */
+@property --background-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --main-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #111111;
+}
+
+@property --problem-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b3261e;
+}
+
+/* Themes. The background color is used for backgrounds and fills, the main color
+   for text and borders, and the problem color for error messages. To add a
+   theme, add its colors here and a card for it in index.html. */
+:root,
+[data-theme="light"] {
+  --background-color: #ffffff;
+  --main-color: #111111;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background-color: #161616;
+  --main-color: #f2f2f2;
+  --problem-color: #ff8a80;
+  color-scheme: dark;
+}
+
+[data-theme="soft-dark"] {
+  --background-color: #161616;
+  --main-color: #bdbdbd;
+  --problem-color: #ff8a80;
+  color-scheme: dark;
+}
+
+[data-theme="blue"] {
+  --background-color: #e3f0fb;
+  --main-color: #12406b;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="green"] {
+  --background-color: #e4f3e6;
+  --main-color: #1d4d2b;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="purple"] {
+  --background-color: #efe8fa;
+  --main-color: #46287a;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="pink"] {
+  --background-color: #fce8ef;
+  --main-color: #7a1f45;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="red"] {
+  --background-color: #fde6e4;
+  --main-color: #8a1414;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="orange"] {
+  --background-color: #fdebdd;
+  --main-color: #7a3410;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme="yellow"] {
+  --background-color: #fbf3d9;
+  --main-color: #5c4409;
+  --problem-color: #b3261e;
+  color-scheme: light;
+}
+
+/* What each of the theme's colors is used for */
+:root {
+  --window-color: var(--background-color);
+  --text-color: var(--main-color);
+  --box-color: var(--background-color);
+  --border-color: var(--main-color);
+  --button-color: var(--background-color);
+  --button-text-color: var(--main-color);
+  --button-hover-color: var(--main-color);
+  --button-hover-text-color: var(--background-color);
+  --main-button-color: var(--main-color);
+  --main-button-text-color: var(--background-color);
+  --main-button-hover-color: color-mix(
+    in srgb, var(--main-color) 80%, var(--background-color)
+  );
+  transition: --background-color 0.3s, --main-color 0.3s, --problem-color 0.3s;
+}

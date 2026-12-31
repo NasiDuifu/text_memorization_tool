@@ -1,0 +1,81 @@
+/*
+ * Windows that open on top of the page, which are connected in js/shared/windows.js.
+ */
+
+/* The window itself. It never gets wider than the main window. */
+dialog {
+  width: min(28rem, 100vw - 2.5rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 3.8px solid var(--border-color);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--window-color);
+  color: var(--text-color);
+}
+
+/* Dim everything behind the window */
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Fade in the window and the dimming when they open */
+dialog[open],
+dialog[open]::backdrop {
+  animation: fade-in 0.2s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Contents of a window: the title stays in place, and everything below it
+   scrolls if it doesn't fit */
+.dialog-window {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2.5rem);
+  container-type: inline-size;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+/* Long theme names can continue on the next line, even without any spaces */
+.dialog-header h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.dialog-body {
+  min-height: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+.dialog-body p {
+  margin: 0;
+}
+
+/* Bottom row of buttons: the last one is always on the right */
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.dialog-buttons button:last-child {
+  margin-left: auto;
+}

@@ -1,0 +1,3 @@
+# What installer/build.py needs, in addition to the libraries that the app uses
+-r ../requirements.txt
+pyinstaller==6.22.3

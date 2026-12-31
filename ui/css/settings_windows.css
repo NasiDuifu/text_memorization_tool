@@ -1,0 +1,159 @@
+/*
+ * The Settings and UI Settings windows. The Keybinds menu is in keybind_menu.css.
+ */
+
+#settings-dialog,
+#main-settings-dialog {
+  width: min(39rem, 100vw - 2.5rem);
+}
+
+/* Both settings windows are always as tall as the app window allows, so they're the
+   same size and don't change when the tab does. Their menus scroll if they don't fit. */
+#settings-dialog .dialog-window,
+#main-settings-dialog .dialog-window {
+  height: calc(100vh - 2.5rem);
+}
+
+/* Tabs on the left, and the selected tab's menu on the right, which scrolls if
+   it doesn't fit */
+.settings-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  padding-right: 1rem;
+}
+
+/* Tabs are plain text. They're faded until they're selected or pointed at. */
+.settings-tabs button,
+.settings-tabs button:hover:enabled {
+  justify-content: flex-start;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background: none;
+  color: var(--text-color);
+}
+
+.settings-tabs button {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.settings-tabs button:hover,
+.settings-tabs button[aria-selected="true"] {
+  opacity: 1;
+}
+
+.settings-tabs button[aria-selected="true"] {
+  font-weight: 700;
+}
+
+/* Shortcuts to the sections of the selected tab's menu, indented below it */
+.settings-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 0.6rem;
+}
+
+.settings-shortcuts[hidden] {
+  display: none;
+}
+
+.settings-shortcuts button {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.settings-menu {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.4rem 0.2rem 1rem;
+  overflow-y: auto;
+  border-left: 2px solid var(--border-color);
+}
+
+/* Sections of a menu: their names are larger than the text below them, so they
+   stand out. Long words can be split if they don't fit. */
+.settings-menu h2 {
+  overflow-wrap: anywhere;
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.settings-menu section + section {
+  margin-top: 1rem;
+}
+
+.settings-menu[hidden] {
+  display: none;
+}
+
+/* A setting: its name on the left, and its textbox, switch, or button on the right */
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.25rem;
+}
+
+.setting + .setting {
+  margin-top: 0.4rem;
+}
+
+.setting label,
+.setting span {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Fade a setting that isn't used right now */
+.setting:has(input:disabled) {
+  opacity: 0.3;
+}
+
+/* Bottom of the Settings window, which is below both the tabs and the menu */
+.settings-footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.settings-footer .problems {
+  margin-top: 0;
+}
+
+/* When zoomed in too far to fit side by side, the tabs go above the menu */
+@container (max-width: 24rem) {
+  .settings-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .settings-tabs {
+    padding: 0 0 1rem;
+  }
+
+  .settings-menu {
+    flex: none;
+    padding: 1rem 0 0.2rem;
+    overflow: visible;
+    border-top: 2px solid var(--border-color);
+    border-left: none;
+  }
+}

@@ -1,0 +1,43 @@
+/*
+ * The home screen, except for its bottom row.
+ */
+
+/* Top row of the home screen: in line with the menu button, so it's at least as tall.
+   The empty space on the left leaves room for that button. It grows as much as the
+   seed on the right, which keeps the method in the center if there's enough space. */
+.top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+}
+
+.top-row::before {
+  content: "";
+  flex: 1 0 0;
+  min-width: 2rem;
+}
+
+/* The menu button is above the sidebar while it's open, so it doesn't need room */
+.sidebar-open .top-row::before {
+  min-width: 0;
+}
+
+.seed-field {
+  flex: 1 0 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: max-content;
+}
+
+/* While the seed is hidden, empty space takes its place */
+[data-method="chunks"] .top-row::after {
+  content: "";
+  flex: 1 0 0;
+}
+
+.rounds-field {
+  justify-content: center;
+  text-align: center;
+}

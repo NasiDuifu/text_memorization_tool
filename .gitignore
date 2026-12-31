@@ -9,3 +9,6 @@ venv/
 # Files made when building a standalone app
 build/
 dist/
+
+# Other
+docs/

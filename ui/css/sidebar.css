@@ -1,0 +1,167 @@
+/*
+ * The sidebar, its sections, and its button.
+ */
+
+/* Sidebar: it has no width while it's closed, so the screen fills the window. The
+   screen gets narrower as the sidebar opens. */
+#sidebar {
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: width 0.2s ease, visibility 0.2s;
+}
+
+.sidebar-open #sidebar {
+  width: var(--sidebar-width);
+  visibility: visible;
+}
+
+/* The contents always have the sidebar's full width, so that the text doesn't move
+   while it opens. The padding leaves room for the menu button above the list, and
+   the sidebar button below it. */
+.sidebar-content {
+  width: var(--sidebar-width);
+  height: 100%;
+  padding: 3.5rem min(0.75rem, 1.5vw) calc(var(--bottom-row-height) + 1rem);
+  border-right: 3.8px solid var(--border-color);
+}
+
+/* The list scrolls if it doesn't fit between the two buttons. The margin and padding
+   leave room for the outline of a card that's selected with the keyboard. */
+.sidebar-list {
+  height: 100%;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-content h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sidebar-content p {
+  margin: 0;
+}
+
+.sidebar-content section + section {
+  margin-top: 1.25rem;
+}
+
+/* Section names: plain text with an arrow, which points up while the list below is
+   showing, and down while it's hidden */
+.section-button,
+.section-button:hover:enabled {
+  display: inline-block;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background: none;
+  color: var(--text-color);
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.section-button .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: 0.1rem;
+  stroke-width: 3;
+  vertical-align: -0.1rem;
+  transition: transform 0.2s ease;
+}
+
+.section-button[aria-expanded="false"] .icon {
+  transform: rotate(180deg);
+}
+
+/* The list of a section slides closed. While it's hidden, its cards can't be selected
+   with the keyboard. The margin leaves room for a card's outline, like the padding of
+   the sidebar's list. */
+.section-list {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin: 0 -4px;
+  transition: grid-template-rows 0.2s ease, visibility 0.2s;
+}
+
+.section-contents {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+h2:has([aria-expanded="false"]) + .section-list {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+/* The area that can be dragged is wider than the sidebar's border, and centered on
+   it. It's only there while the sidebar is open and has room to be resized. */
+#sidebar-border {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-width) - 1.9px - 6px);
+  z-index: 1;
+  display: none;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.sidebar-open #sidebar-border.resizable {
+  display: block;
+}
+
+/* Thicken the border while it's pointed at or dragged */
+#sidebar-border::after {
+  content: "";
+  position: absolute;
+  inset: 0 2.5px;
+  background: var(--border-color);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#sidebar-border:hover::after,
+.sidebar-resizing #sidebar-border::after {
+  opacity: 1;
+}
+
+/* While dragging, make the sidebar follow the mouse without a delay, and don't
+   select any text */
+.sidebar-resizing {
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.sidebar-resizing #sidebar {
+  transition: none;
+}
+
+/* Sidebar button: directly below the menu button, and level with the bottom row */
+#sidebar-button {
+  position: fixed;
+  bottom: calc(0.5rem + (var(--bottom-row-height) - 2.25rem) / 2);
+  left: 0.5rem;
+  z-index: 1;
+}
+
+/* The left part of the icon fades in while the sidebar is open */
+.sidebar-icon-fill {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.sidebar-open .sidebar-icon-fill {
+  opacity: 1;
+}

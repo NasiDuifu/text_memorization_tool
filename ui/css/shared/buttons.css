@@ -1,0 +1,77 @@
+/*
+ * Buttons, and the icons inside of them.
+ */
+
+/* Buttons: white pills that fill with black when pointed at, and shrink
+   slightly while pressed */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  padding: 0 1.6rem;
+  border: 2px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--button-color);
+  color: var(--button-text-color);
+  font: inherit;
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s,
+    transform 0.15s;
+}
+
+button:hover:enabled {
+  background: var(--button-hover-color);
+  color: var(--button-hover-text-color);
+}
+
+button:active:enabled {
+  transform: scale(0.95);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--border-color);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* The main action of a screen: a solid black pill */
+.main-button {
+  border-color: var(--main-button-color);
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}
+
+.main-button:hover:enabled {
+  border-color: var(--main-button-hover-color);
+  background: var(--main-button-hover-color);
+  color: var(--main-button-text-color);
+}
+
+/* Circular buttons that hold an icon instead of text */
+.icon-button {
+  width: 2.25rem;
+  padding: 0;
+}
+
+/* Icons: rounded lines in the same color as the button's text */
+.icon {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hide buttons that aren't being used */
+button[hidden] {
+  display: none;
+}

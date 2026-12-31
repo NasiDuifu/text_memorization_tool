@@ -1,0 +1,80 @@
+/*
+ * Dropdowns, which are connected in js/shared/dropdowns.js.
+ */
+
+/* Dropdowns: a box with the selected option and an arrow, which points up while the
+   other boxes are showing. Those take up no height, so they cover what's below them,
+   but they still make the dropdown wide enough for all of the options. */
+.dropdown {
+  display: inline-grid;
+  max-width: 100%;
+}
+
+.dropdown button {
+  padding: 0 0.7rem;
+  border-radius: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.dropdown button:active:enabled {
+  transform: none;
+}
+
+.dropdown button:focus-visible {
+  z-index: 1;
+}
+
+.dropdown .dropdown-button {
+  gap: 0.35rem;
+  border-radius: 0.8rem;
+}
+
+.dropdown-button .icon {
+  flex-shrink: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke-width: 3;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-button[aria-expanded="false"] .icon {
+  transform: rotate(180deg);
+}
+
+/* Connect the boxes while the dropdown is open */
+.dropdown .dropdown-button[aria-expanded="true"] {
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+
+.dropdown-options {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 0;
+  visibility: hidden;
+}
+
+.dropdown-button[aria-expanded="true"] + .dropdown-options {
+  visibility: visible;
+}
+
+/* The boxes overlap by the width of their borders. The padding is as wide as the
+   arrow, so that the dropdown has the same width whichever option is selected. */
+.dropdown .dropdown-options button {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: -2px;
+  padding: 0 1.325rem;
+}
+
+.dropdown .dropdown-options button:last-child {
+  border-radius: 0 0 0.8rem 0.8rem;
+}
+
+.dropdown [aria-selected="true"],
+.dropdown [aria-selected="true"]:hover:enabled {
+  background: var(--main-button-color);
+  color: var(--main-button-text-color);
+}

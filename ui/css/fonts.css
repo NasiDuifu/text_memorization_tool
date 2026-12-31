@@ -1,0 +1,131 @@
+/*
+ * The fonts: the files of the default ones, and what each one is called.
+ */
+
+/* The fonts that the user can choose from. Each one can be any weight in its
+   range, from thin to thick.
+     - "unicode-range" is every character except the underscore (U+5F), because
+       some fonts leave gaps between underscores. Blanks use the fonts in
+       "--blank-fonts" instead, so they look like solid lines.
+     - "size-adjust" enlarges fonts that look smaller than the others.
+     - The overrides give every font the same line height as Nunito, so that
+       nothing moves up or down when the font changes. */
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/Nunito.ttf") format("truetype");
+  font-weight: 200 1000;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("../fonts/Quicksand.ttf") format("truetype");
+  font-weight: 300 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/Fredoka.ttf") format("truetype");
+  font-weight: 300 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Lexend";
+  src: url("../fonts/Lexend.ttf") format("truetype");
+  font-weight: 100 900;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+  font-weight: 200 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans.ttf") format("truetype");
+  font-weight: 300 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("../fonts/Lora.ttf") format("truetype");
+  font-weight: 400 700;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond.ttf") format("truetype");
+  font-weight: 400 800;
+  size-adjust: 112%;
+  ascent-override: 90.3%;
+  descent-override: 31.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("../fonts/Caveat.ttf") format("truetype");
+  font-weight: 400 700;
+  size-adjust: 120%;
+  ascent-override: 84.2%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono.ttf") format("truetype");
+  font-weight: 100 800;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0-5E, U+60-10FFFF;
+}
+
+/* The fonts used for blanks, and for characters that the chosen font doesn't have.
+   The first one that's installed is used: Segoe UI on Windows, Arial on Mac, and
+   usually one of the others on Linux. */
+:root {
+  --blank-fonts: "Segoe UI", Arial, "Liberation Sans", "DejaVu Sans", "Noto Sans",
+    sans-serif;
+}
+
+/* The name of each font, for the whole app and for the cards in the Font menu.
+   The names of installed fonts are set in fonts.js. */
+[data-font="nunito"] { --font: "Nunito"; }
+[data-font="quicksand"] { --font: "Quicksand"; }
+[data-font="fredoka"] { --font: "Fredoka"; }
+[data-font="lexend"] { --font: "Lexend"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="open-sans"] { --font: "Open Sans"; }
+[data-font="lora"] { --font: "Lora"; }
+[data-font="eb-garamond"] { --font: "EB Garamond"; }
+[data-font="caveat"] { --font: "Caveat"; }
+[data-font="jetbrains-mono"] { --font: "JetBrains Mono"; }
