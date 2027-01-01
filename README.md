@@ -16,24 +16,36 @@ This is a desktop app for helping people memorize sentences or large chunks of t
 ## Installation
 Download the installation file that corresponds with your device, and run it (currently Windows only). Alternatively, if the code is downloaded/cloned, the program can be run using the following commands:
 
-<u>Windows</u>
+<ins>Windows</ins>
+```
 py -m pip install -r requirements.txt
+
 py memorization_app.py
-
-<u>Linux</u>
+```
+<ins>Linux</ins>
+```
 python3 -m venv .venv
+
 source .venv/bin/activate
+
 pip install -r requirements.txt "pywebview[qt]"
-python memorization_app.py
 
-<u>macOS</u>
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
 python memorization_app.py
+```
+
+<ins>macOS</ins>
+```
+python3 -m venv .venv
+
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+python memorization_app.py
+```
 
 ### Requirements
-<u>Windows</u>
+<ins>Windows</ins>
 - 64-bit Windows 10 or newer
 - Microsoft WebView2, which most computers already have. The installer adds it if it's missing, which needs an internet connection.
 
