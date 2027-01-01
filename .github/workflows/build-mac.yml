@@ -1,0 +1,105 @@
+# Builds the Mac version of the app on GitHub's computers. It makes two .dmg files: one for
+# Macs with an Apple chip, and one for Macs with an Intel processor.
+#
+# To run it, open the Actions tab on GitHub, choose "Build Mac app", and click "Run
+# workflow". When it's done, the files are at the bottom of the run's page.
+
+name: Build Mac app
+
+# Only run when someone clicks the button
+on: workflow_dispatch
+
+# Only allow reading the code
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.mac }})
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 30
+
+    # Do everything below once for each type of Mac. If one fails, still finish the other.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mac: AppleChip
+            computer: macos-15
+          - mac: Intel
+            computer: macos-15-intel
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the libraries
+        run: python -m pip install -r installer/requirements.txt
+
+      # The app is described in installer/mac.spec
+      - name: Build the app
+        run: python -m PyInstaller installer/mac.spec --noconfirm --clean --log-level WARN
+
+      - name: Check that the app is complete
+        run: codesign --verify --deep --strict --verbose=2 "dist/Text Memorization Tool.app"
+
+      # A .dmg opens like a folder. It has the app, and a shortcut to Applications to drag
+      # the app to. Making one can fail if macOS is still using the files, so try a few times.
+      - name: Make the .dmg file
+        run: |
+          app="dist/Text Memorization Tool.app"
+          version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
+          dmg="dist/TextMemorizationTool-$version-${{ matrix.mac }}.dmg"
+
+          mkdir dist/dmg
+          ditto "$app" "dist/dmg/Text Memorization Tool.app"
+          ln -s /Applications dist/dmg/Applications
+
+          for attempt in 1 2 3 4 5; do
+            if hdiutil create -volname "Text Memorization Tool" -srcfolder dist/dmg -format UDZO -ov "$dmg"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
+      # Open the app from the .dmg, like a user would, and take a picture of the screen. This
+      # fails if the app closed by itself or had an error.
+      - name: Test that the app opens
+        run: |
+          mkdir test
+          touch test/app.log
+          hdiutil attach dist/*.dmg -mountpoint "$PWD/test/dmg" -nobrowse
+          ditto "test/dmg/Text Memorization Tool.app" "test/Text Memorization Tool.app"
+
+          open --stdout "$PWD/test/app.log" --stderr "$PWD/test/app.log" "test/Text Memorization Tool.app"
+          sleep 30
+          screencapture -x test/screenshot.png || echo "::warning::The screenshot couldn't be taken."
+
+          cat test/app.log
+          pgrep -f "Text Memorization Tool.app/Contents/MacOS"
+          if grep -q "Traceback" test/app.log; then
+            exit 1
+          fi
+
+      # Keep the files even if the test failed, since the picture can show what went wrong
+      - name: Save the .dmg file
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: TextMemorizationTool-${{ matrix.mac }}
+          path: dist/*.dmg
+
+      - name: Save the screenshot
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Screenshot-${{ matrix.mac }}
+          path: |
+            test/screenshot.png
+            test/app.log
