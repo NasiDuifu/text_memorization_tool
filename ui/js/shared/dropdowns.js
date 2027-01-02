@@ -58,6 +58,13 @@ export function connectDropdown(dropdown, onChange = () => {}) {
     });
   }
 
+  // Select the button that is being pressed. Macs don't do this on their own, which would
+  // close the dropdown before the click is finished.
+  dropdown.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    event.target.closest("button")?.focus();
+  });
+
   // Close it when the user clicks or selects something else
   dropdown.addEventListener("focusout", (event) => {
     if (!dropdown.contains(event.relatedTarget)) {
