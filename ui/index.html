@@ -153,12 +153,19 @@
     <!-- Text for the current round (middle) -->
     <div class="text-box">
       <div id="round-scroller" tabindex="0">
-        <div id="round-text"></div>
+        <!-- The full text replaces the round's text while the user peeks at it -->
+        <div id="round-text" class="round-text"></div>
+        <div id="full-text" class="round-text" hidden></div>
       </div>
     </div>
 
-    <!-- Exit button (bottom right, next to the zoom control) -->
+    <!-- Results of checking the answers (hidden when empty) -->
+    <div id="answer-results" role="status"></div>
+
+    <!-- Check button (bottom center), and Exit button (bottom right, next to the zoom
+         control) -->
     <div class="bottom-row exit-row">
+      <button id="check-button" class="main-button" type="button" hidden>Check</button>
       <div class="bottom-right">
         <button id="exit-button" type="button">Exit</button>
       </div>
@@ -179,7 +186,6 @@
 
     <!-- Dropdown: each option is a button -->
     <div id="menu-options">
-      <button id="ui-settings-button" type="button">UI Settings</button>
       <button id="main-settings-button" type="button">Settings</button>
     </div>
   </div>
@@ -193,259 +199,7 @@
     </svg>
   </button>
 
-  <!-- UI Settings window: opens on top of the main window, which is dimmed -->
-  <dialog id="settings-dialog" aria-labelledby="settings-title">
-    <div class="dialog-window">
-
-      <!-- Title and close button -->
-      <div class="dialog-header">
-        <h1 id="settings-title">UI Settings</h1>
-        <button id="settings-close-button" class="icon-button" type="button" aria-label="Close">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>
-        </button>
-      </div>
-
-      <!-- Message shown if the settings can't be saved -->
-      <div id="settings-problems" class="problems" role="alert"></div>
-
-      <div class="settings-body">
-
-        <!-- Tabs: each one shows the menu named in its "aria-controls" -->
-        <div class="settings-tabs" role="tablist" aria-label="Settings">
-          <button id="themes-tab" type="button" role="tab" aria-selected="true" aria-controls="themes-menu">Themes</button>
-
-          <!-- Shortcuts to the sections of the Themes menu -->
-          <div class="settings-shortcuts" data-tab="themes-tab">
-            <button type="button" data-section="default-themes">Default Themes</button>
-            <button type="button" data-section="custom-themes">Custom Themes</button>
-          </div>
-
-          <button id="font-tab" type="button" role="tab" aria-selected="false" aria-controls="font-menu">Font</button>
-
-          <!-- Shortcuts to the sections of the Font menu -->
-          <div class="settings-shortcuts" data-tab="font-tab" hidden>
-            <button type="button" data-section="default-fonts">Default Fonts</button>
-            <button type="button" data-section="installed-fonts">Installed Fonts</button>
-          </div>
-        </div>
-
-        <!-- Themes menu: the colors of each "data-theme" are in themes.css. Each
-             card has the theme's name, and a small text box with two lines that
-             shows what the theme looks like. -->
-        <div id="themes-menu" class="settings-menu" role="tabpanel" aria-labelledby="themes-tab">
-          <section id="default-themes">
-            <h2>Default Themes</h2>
-            <div class="theme-cards">
-              <button class="theme-card" type="button" data-theme="light" aria-pressed="false">
-                <span class="theme-name">
-                  Light
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="dark" aria-pressed="false">
-                <span class="theme-name">
-                  Dark
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="soft-dark" aria-pressed="false">
-                <span class="theme-name">
-                  Soft Dark
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="blue" aria-pressed="false">
-                <span class="theme-name">
-                  Blue
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="green" aria-pressed="false">
-                <span class="theme-name">
-                  Green
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="purple" aria-pressed="false">
-                <span class="theme-name">
-                  Purple
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="pink" aria-pressed="false">
-                <span class="theme-name">
-                  Pink
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="red" aria-pressed="false">
-                <span class="theme-name">
-                  Red
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="orange" aria-pressed="false">
-                <span class="theme-name">
-                  Orange
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <button class="theme-card" type="button" data-theme="yellow" aria-pressed="false">
-                <span class="theme-name">
-                  Yellow
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="theme-preview" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-            </div>
-          </section>
-
-          <!-- Custom themes: their cards are added by themes.js, before the + button -->
-          <section id="custom-themes">
-            <h2>Custom Themes</h2>
-            <div class="theme-cards">
-              <button id="add-theme-button" class="icon-button" type="button" aria-label="Create theme">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
-              </button>
-            </div>
-          </section>
-        </div>
-
-        <!-- Font menu: the font of each "data-font" is in fonts.css. Each card has
-             the font's name, and the alphabet written in that font. -->
-        <div id="font-menu" class="settings-menu" role="tabpanel" aria-labelledby="font-tab" hidden>
-          <section id="default-fonts">
-            <h2>Default Fonts</h2>
-            <div class="font-cards">
-              <button class="font-card" type="button" data-font="nunito" aria-pressed="false">
-                <span class="font-name">
-                  Nunito
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="quicksand" aria-pressed="false">
-                <span class="font-name">
-                  Quicksand
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="fredoka" aria-pressed="false">
-                <span class="font-name">
-                  Fredoka
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="lexend" aria-pressed="false">
-                <span class="font-name">
-                  Lexend
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="atkinson" aria-pressed="false">
-                <span class="font-name">
-                  Atkinson Hyperlegible Next
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="open-sans" aria-pressed="false">
-                <span class="font-name">
-                  Open Sans
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="lora" aria-pressed="false">
-                <span class="font-name">
-                  Lora
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="eb-garamond" aria-pressed="false">
-                <span class="font-name">
-                  EB Garamond
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="caveat" aria-pressed="false">
-                <span class="font-name">
-                  Caveat
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-              <button class="font-card" type="button" data-font="jetbrains-mono" aria-pressed="false">
-                <span class="font-name">
-                  JetBrains Mono
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
-                </span>
-                <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
-              </button>
-            </div>
-          </section>
-
-          <!-- Installed fonts: their cards are added by font_menu.js -->
-          <section id="installed-fonts">
-            <h2>Installed Fonts</h2>
-            <div class="font-search">
-              <label for="font-search-input">Search</label>
-              <input id="font-search-input" type="text" spellcheck="false" autocomplete="off">
-            </div>
-            <p id="font-message" role="status"></p>
-            <div id="installed-font-cards" class="font-cards"></div>
-          </section>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Settings window: has the same layout as the UI Settings window, but without
-       shortcuts -->
+  <!-- Settings window: opens on top of the main window, which is dimmed -->
   <dialog id="main-settings-dialog" aria-labelledby="main-settings-title">
     <form id="main-settings-form" class="dialog-window" novalidate>
 
@@ -457,13 +211,23 @@
         </button>
       </div>
 
+      <!-- Message shown if a change that is saved right away, like the theme, can't be saved -->
+      <div id="settings-problems" class="problems" role="alert"></div>
+
       <div class="settings-body">
 
         <!-- Tabs: each one shows the menu named in its "aria-controls" -->
-        <div class="settings-tabs" role="tablist" aria-label="Settings">
+        <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Settings">
           <button id="start-tab" type="button" role="tab" aria-selected="true" aria-controls="start-menu">Starting Window</button>
           <button id="past-text-tab" type="button" role="tab" aria-selected="false" aria-controls="past-text-menu">Past Text</button>
           <button id="keybinds-tab" type="button" role="tab" aria-selected="false" aria-controls="keybinds-menu">Keybinds</button>
+          <button id="ui-tab" type="button" role="tab" aria-selected="false" aria-controls="ui-menu">UI Settings</button>
+
+          <!-- Tabs inside of UI Settings, which are hidden until it's selected -->
+          <div id="ui-tabs" class="settings-inner-tabs" role="tablist" aria-label="UI Settings" hidden>
+            <button id="themes-tab" type="button" role="tab" aria-selected="true" aria-controls="themes-menu">Themes</button>
+            <button id="font-tab" type="button" role="tab" aria-selected="false" aria-controls="font-menu">Font</button>
+          </div>
         </div>
 
         <!-- Starting Window menu -->
@@ -674,10 +438,228 @@
             </div>
           </section>
         </div>
+
+        <!-- UI Settings menu: holds the Themes and Font menus. Their changes are used and
+             saved right away, without Apply Changes. -->
+        <div id="ui-menu" class="settings-menu-group" role="tabpanel" aria-labelledby="ui-tab" hidden>
+
+          <!-- Themes menu: the colors of each "data-theme" are in themes.css. Each
+               card has the theme's name, and a small text box with two lines that
+               shows what the theme looks like. -->
+          <div id="themes-menu" class="settings-menu" role="tabpanel" aria-labelledby="themes-tab">
+            <section id="default-themes">
+              <h2>Default Themes</h2>
+              <div class="theme-cards">
+                <button class="theme-card" type="button" data-theme="light" aria-pressed="false">
+                  <span class="theme-name">
+                    Light
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="dark" aria-pressed="false">
+                  <span class="theme-name">
+                    Dark
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="soft-dark" aria-pressed="false">
+                  <span class="theme-name">
+                    Soft Dark
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="blue" aria-pressed="false">
+                  <span class="theme-name">
+                    Blue
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="green" aria-pressed="false">
+                  <span class="theme-name">
+                    Green
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="purple" aria-pressed="false">
+                  <span class="theme-name">
+                    Purple
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="pink" aria-pressed="false">
+                  <span class="theme-name">
+                    Pink
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="red" aria-pressed="false">
+                  <span class="theme-name">
+                    Red
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="orange" aria-pressed="false">
+                  <span class="theme-name">
+                    Orange
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+                <button class="theme-card" type="button" data-theme="yellow" aria-pressed="false">
+                  <span class="theme-name">
+                    Yellow
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="theme-preview" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Custom themes: their cards are added by themes.js, before the + button -->
+            <section id="custom-themes">
+              <h2>Custom Themes</h2>
+              <div class="theme-cards">
+                <button id="add-theme-button" class="icon-button" type="button" aria-label="Create theme">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18"/></svg>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Font menu: the font of each "data-font" is in fonts.css. Each card has
+               the font's name, and the alphabet written in that font. -->
+          <div id="font-menu" class="settings-menu" role="tabpanel" aria-labelledby="font-tab" hidden>
+            <section id="default-fonts">
+              <h2>Default Fonts</h2>
+              <div class="font-cards">
+                <button class="font-card" type="button" data-font="nunito" aria-pressed="false">
+                  <span class="font-name">
+                    Nunito
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="quicksand" aria-pressed="false">
+                  <span class="font-name">
+                    Quicksand
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="fredoka" aria-pressed="false">
+                  <span class="font-name">
+                    Fredoka
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="lexend" aria-pressed="false">
+                  <span class="font-name">
+                    Lexend
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="atkinson" aria-pressed="false">
+                  <span class="font-name">
+                    Atkinson Hyperlegible Next
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="open-sans" aria-pressed="false">
+                  <span class="font-name">
+                    Open Sans
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="lora" aria-pressed="false">
+                  <span class="font-name">
+                    Lora
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="eb-garamond" aria-pressed="false">
+                  <span class="font-name">
+                    EB Garamond
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="caveat" aria-pressed="false">
+                  <span class="font-name">
+                    Caveat
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+                <button class="font-card" type="button" data-font="jetbrains-mono" aria-pressed="false">
+                  <span class="font-name">
+                    JetBrains Mono
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7"/></svg>
+                  </span>
+                  <span class="font-sample" aria-hidden="true"><span>AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz</span></span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Installed fonts: their cards are added by font_menu.js -->
+            <section id="installed-fonts">
+              <h2>Installed Fonts</h2>
+              <div class="font-search">
+                <label for="font-search-input">Search</label>
+                <input id="font-search-input" type="text" spellcheck="false" autocomplete="off">
+              </div>
+              <p id="font-message" role="status"></p>
+              <div id="installed-font-cards" class="font-cards"></div>
+            </section>
+          </div>
+        </div>
       </div>
 
-      <!-- Messages about settings that need to be fixed, and Apply Changes -->
-      <div class="settings-footer">
+      <!-- Messages about settings that need to be fixed, and Apply Changes. This is hidden in
+           UI Settings, which doesn't use them. -->
+      <div id="settings-footer" class="settings-footer">
         <div id="main-settings-problems" class="problems" role="alert"></div>
         <button id="main-settings-submit-button" class="main-button" type="submit">Apply Changes</button>
       </div>
@@ -771,6 +753,20 @@
       </div>
     </form>
   </dialog>
+
+  <!-- A word with a blank that can be typed in, which blanks.js copies for each one and adds
+       the punctuation to. There are no spaces inside, because they would be shown. -->
+  <template id="blank-template">
+    <span class="blank-word"><span class="blank"><input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></span></span>
+  </template>
+
+  <!-- A wrong answer, which answer_results.js copies for each one -->
+  <template id="wrong-answer-template">
+    <div class="wrong-answer">
+      <span>Your answer: <span class="wrong"></span></span>
+      <span>Correct answer: <span class="correct"></span></span>
+    </div>
+  </template>
 
   <!-- Card for a past text, which past_texts.js copies for each one -->
   <template id="past-text-template">

@@ -10,9 +10,10 @@
 }
 
 /* Sizes that are used in more than one place: the sidebar's width is set in
-   sidebar_width.js, and the bottom row is as tall as the zoom control (46 pixels at
-   100% zoom) */
+   sidebar_width.js, the memorization text's zoom level is set in zoom.js (1 is 100%), and
+   the bottom row is as tall as the zoom control (46 pixels at 100% zoom) */
 :root {
+  --text-zoom: 1;
   --sidebar-width: 0px;
   --bottom-row-height: 2.4rem;
 }

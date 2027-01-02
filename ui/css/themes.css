@@ -23,14 +23,21 @@
   initial-value: #b3261e;
 }
 
+@property --correct-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #147a34;
+}
+
 /* Themes. The background color is used for backgrounds and fills, the main color
-   for text and borders, and the problem color for error messages. To add a
-   theme, add its colors here and a card for it in index.html. */
+   for text and borders, the problem color for error messages and wrong answers, and
+   the correct color for correct answers. To add a theme, add its colors here and a card for it in index.html. */
 :root,
 [data-theme="light"] {
   --background-color: #ffffff;
   --main-color: #111111;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -38,6 +45,7 @@
   --background-color: #161616;
   --main-color: #f2f2f2;
   --problem-color: #ff8a80;
+  --correct-color: #7bd88f;
   color-scheme: dark;
 }
 
@@ -45,6 +53,7 @@
   --background-color: #161616;
   --main-color: #bdbdbd;
   --problem-color: #ff8a80;
+  --correct-color: #7bd88f;
   color-scheme: dark;
 }
 
@@ -52,6 +61,7 @@
   --background-color: #e3f0fb;
   --main-color: #12406b;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -59,6 +69,7 @@
   --background-color: #e4f3e6;
   --main-color: #1d4d2b;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -66,6 +77,7 @@
   --background-color: #efe8fa;
   --main-color: #46287a;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -73,6 +85,7 @@
   --background-color: #fce8ef;
   --main-color: #7a1f45;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -80,6 +93,7 @@
   --background-color: #fde6e4;
   --main-color: #8a1414;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -87,6 +101,7 @@
   --background-color: #fdebdd;
   --main-color: #7a3410;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -94,6 +109,7 @@
   --background-color: #fbf3d9;
   --main-color: #5c4409;
   --problem-color: #b3261e;
+  --correct-color: #147a34;
   color-scheme: light;
 }
 
@@ -112,5 +128,6 @@
   --main-button-hover-color: color-mix(
     in srgb, var(--main-color) 80%, var(--background-color)
   );
-  transition: --background-color 0.3s, --main-color 0.3s, --problem-color 0.3s;
+  transition: --background-color 0.3s, --main-color 0.3s, --problem-color 0.3s,
+    --correct-color 0.3s;
 }

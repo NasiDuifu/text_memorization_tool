@@ -8,5 +8,9 @@ each one has its own file:
     - word_removal.py: each round blanks out more words than the one before it.
     - chunking.py: the text is split into chunks, and there's a round for each one.
 
+Each method has one function that builds the text of the rounds, and one that only
+chooses which words they remove. The second one is for programs that show the blanks in
+their own way.
+
 Both of them use words.py, which splits text into words and blanks them out.
 """

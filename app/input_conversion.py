@@ -3,19 +3,29 @@ Turns what the user entered into rounds and sessions. The format of the inputs i
 described in __init__.py. They should be checked with input_checks.py first.
 """
 
-from memorization.chunking import build_chunk_set
-from memorization.word_removal import build_memorization_set
+from memorization.chunking import choose_removed_chunks
+from memorization.word_removal import choose_removed_words
+from memorization.words import split_punctuation
 
 
 # Builds the rounds that the user asked for.
 # Input:  inputs (dict) - the inputs, which must be valid.
-# Output: list[str] - the text for each round, starting with Round 0.
+# Output: dict - the rounds, in the format that the page uses:
+#             "words" is a list with the parts of each word: the punctuation before it,
+#                 its text, and the punctuation after it.
+#             "rounds" is a list with the indices of the words that each round hides,
+#                 starting with Round 0.
 def build_rounds(inputs):
     if "chunks" in inputs:
-        return build_chunk_set(inputs["chunks"], inputs["mode"])
-    return build_memorization_set(
-        inputs["text"], int(inputs["num_rounds"]), int(inputs["seed"])
-    )
+        words, rounds = choose_removed_chunks(inputs["chunks"], inputs["mode"])
+    else:
+        words, rounds = choose_removed_words(
+            inputs["text"], int(inputs["num_rounds"]), int(inputs["seed"])
+        )
+    return {
+        "words": [split_punctuation(word) for word in words],
+        "rounds": [sorted(removed_indices) for removed_indices in rounds],
+    }
 
 
 # Builds a session from what the user entered.

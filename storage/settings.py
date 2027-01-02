@@ -16,8 +16,10 @@ The settings are stored as a dict with:
       text, or "" to start with none.
     - "default_seed": the seed that the home screen starts with, as text.
     - "random_seed": whether to use a new random seed each time.
-    - "remember_zoom": whether the app opens at the zoom level used last.
-    - "zoom": the zoom level used last, as a percentage.
+    - "remember_zoom": whether the app opens at the zoom levels used last.
+    - "zoom": the zoom level used last for the whole window, as a percentage.
+    - "text_zoom": the zoom level used last for only the memorization text, as a
+      percentage.
     - "max_past_texts": how many past texts are kept.
     - "keybinds": the keybind of each action, in the format described in keybinds.py.
 
@@ -126,6 +128,9 @@ def clean_settings(saved):
         "random_seed": saved.get("random_seed") is True,
         "remember_zoom": saved.get("remember_zoom") is True,
         "zoom": clean_number(saved.get("zoom"), ZOOM_LEVELS, DEFAULT_ZOOM),
+        "text_zoom": clean_number(
+            saved.get("text_zoom"), ZOOM_LEVELS, DEFAULT_ZOOM
+        ),
         "max_past_texts": clean_number(
             saved.get("max_past_texts"), range(MAX_PAST_TEXTS + 1), DEFAULT_PAST_TEXTS
         ),

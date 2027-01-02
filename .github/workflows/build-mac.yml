@@ -6,8 +6,8 @@
 
 name: Build Mac app
 
-# Only run when someone clicks the button
-on: workflow_dispatch
+# Only run when someone clicks the button or a push to the remote repo is performed
+on: [workflow_dispatch, push]
 
 # Only allow reading the code
 permissions:

@@ -1,6 +1,11 @@
 /*
- * Shows the rounds on the memorization screen, and moves between them.
+ * Shows the rounds on the memorization screen, moves between them, and checks the answers
+ * that the user types in their blanks.
  */
+
+import { showResultMessage, showResults } from "./answer_results.js";
+import { isAnswerCorrect } from "./answers.js";
+import { connectBlanks, showAnswerColors, showText } from "./blanks.js";
 
 const previousButton = document.getElementById("previous-button");
 const roundInput = document.getElementById("round-input");
@@ -8,16 +13,33 @@ const roundTotal = document.getElementById("round-total");
 const nextButton = document.getElementById("next-button");
 const roundScroller = document.getElementById("round-scroller");
 const roundText = document.getElementById("round-text");
+const fullText = document.getElementById("full-text");
+const checkButton = document.getElementById("check-button");
 
-// The text for every round, and the number of the round being shown
+// The words of the text, and the indices of the words that each round hides. The format is
+// described at build_rounds in app/input_conversion.py.
+let words = [];
 let rounds = [];
+
+// The answers of each round, in the format described in blanks.js, or null if the user
+// can't type in the blanks
+let roundAnswers = null;
+
+// The number of the round being shown
 let currentRound = 0;
 
 // Where the round's text was scrolled to before the full text was shown, or null if the
 // full text isn't being shown
 let peekScrollTop = null;
 
-// Updates the label, arrow buttons, and text to match the current round.
+// Gets the answers of the current round.
+// Inputs: none.
+// Output: Map or null - the answers, or null if the user can't type in the blanks.
+function getCurrentAnswers() {
+  return roundAnswers && roundAnswers[currentRound];
+}
+
+// Updates the label, arrow buttons, text, and results to match the current round.
 // Inputs: none.
 // Outputs: none.
 function showCurrentRound() {
@@ -29,21 +51,32 @@ function showCurrentRound() {
   const digits = String(lastRound).length;
   roundInput.maxLength = digits;
   roundInput.style.setProperty("--round-digits", digits);
-  roundText.textContent = rounds[currentRound];
+
+  // Show the text, and the results if its answers were already checked
+  endPeek();
+  const answers = getCurrentAnswers();
+  showText(roundText, words, rounds[currentRound], answers);
+  showResults(answers ?? new Map(), words);
+  checkButton.hidden = answers === null || rounds[currentRound].length === 0;
   roundScroller.scrollTop = 0;
-  peekScrollTop = null;
 
   // Disable an arrow when there are no more rounds in its direction
   previousButton.disabled = currentRound === 0;
   nextButton.disabled = currentRound === lastRound;
 }
 
-// Starts showing a new set of rounds, from Round 0.
-// Input:  newRounds (array of strings) - the text for each round.
+// Starts showing a new set of rounds, from Round 0. The answers of the last one are
+// forgotten.
+// Inputs: newWords (array) - the words of the text.
+//         newRounds (array) - the indices of the words that each round hides.
+//         canType (boolean) - whether the user can type in the blanks.
 // Outputs: none.
-export function openRounds(newRounds) {
+export function openRounds(newWords, newRounds, canType) {
+  words = newWords;
   rounds = newRounds;
+  roundAnswers = canType ? rounds.map(() => new Map()) : null;
   currentRound = 0;
+  showText(fullText, words, [], null);
   showCurrentRound();
 }
 
@@ -137,7 +170,8 @@ export function measureDigits() {
 // Outputs: none.
 export function startPeek() {
   peekScrollTop = roundScroller.scrollTop;
-  roundText.textContent = rounds[0];
+  roundText.hidden = true;
+  fullText.hidden = false;
 }
 
 // Goes back to the current round's text after showing the full text.
@@ -145,13 +179,45 @@ export function startPeek() {
 // Outputs: none.
 function endPeek() {
   if (peekScrollTop !== null) {
-    roundText.textContent = rounds[currentRound];
+    roundText.hidden = false;
+    fullText.hidden = true;
     roundScroller.scrollTop = peekScrollTop;
     peekScrollTop = null;
   }
 }
 
-// Connects the arrow buttons and the round number.
+// Remembers what the user typed in a blank. It isn't checked anymore, so it's also removed
+// from the results.
+// Inputs: index (number) - the index of the word that the blank hides.
+//         text (string) - the blank's text.
+// Outputs: none.
+function saveAnswer(index, text) {
+  const answers = getCurrentAnswers();
+  const wasChecked = (answers.get(index)?.isCorrect ?? null) !== null;
+  answers.set(index, { text, isCorrect: null });
+  if (wasChecked) {
+    showResults(answers, words);
+  }
+}
+
+// Checks the answers of the current round, and shows the results. Blanks that are still
+// empty are skipped.
+// Inputs: none.
+// Outputs: none.
+function checkAnswers() {
+  const answers = getCurrentAnswers();
+  for (const [index, answer] of answers) {
+    const isEmpty = answer.text.trim() === "";
+    answer.isCorrect = isEmpty ? null : isAnswerCorrect(answer.text, words[index][1]);
+  }
+  showAnswerColors(roundText, answers);
+  showResults(answers, words);
+  if ([...answers.values()].every((answer) => answer.isCorrect === null)) {
+    showResultMessage("Type a word in a blank first.");
+  }
+}
+
+// Connects the arrow buttons, the round number, the blanks, and the Check button.
 // Inputs: none.
 // Outputs: none.
 export function connectRounds() {
@@ -160,6 +226,8 @@ export function connectRounds() {
   roundInput.addEventListener("mousedown", selectRoundNumber);
   roundInput.addEventListener("keydown", finishTypingRound);
   roundInput.addEventListener("blur", goToTypedRound);
+  connectBlanks(roundText, saveAnswer, checkAnswers);
+  checkButton.addEventListener("click", checkAnswers);
 
   // Letting go of any key, or leaving the app, ends peeking
   window.addEventListener("keyup", endPeek);

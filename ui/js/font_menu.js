@@ -1,5 +1,5 @@
 /*
- * The Font menu in the UI Settings window: the cards of the fonts, and the search line.
+ * The Font menu in the Settings window: the cards of the fonts, and the search line.
  */
 
 import { loadFontPreview } from "./font_loading.js";

@@ -9,7 +9,7 @@
 import { showProblems } from "./shared/messages.js";
 
 // Messages about saving are shown here, unless another place is chosen
-const uiSettingsProblems = document.getElementById("settings-problems");
+const settingsProblems = document.getElementById("settings-problems");
 
 // The current settings. Most of them are empty until main.js loads the saved ones.
 const settings = {
@@ -19,6 +19,7 @@ const settings = {
   sidebar_width: 0,
   hidden_sections: [],
   zoom: null,
+  text_zoom: null,
   default_rounds: null,
   default_seed: null,
   random_seed: null,
@@ -48,9 +49,9 @@ export function changeSettings(changes) {
 // waits for the one before it, so the latest settings are always saved last. If
 // they can't be saved, shows a message.
 // Input:  problems (element) - where to show the message. If left out, it's shown
-//             in the UI Settings window.
+//             at the top of the Settings window.
 // Output: Promise<boolean> - true if the settings were saved.
-export function saveSettings(problems = uiSettingsProblems) {
+export function saveSettings(problems = settingsProblems) {
   // Copy the settings, in case they change before it's this save's turn
   const copy = structuredClone(settings);
   lastSave = lastSave.then(async () => {

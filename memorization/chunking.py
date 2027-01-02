@@ -42,15 +42,17 @@ def join_chunks(chunks):
     return words, chunk_indices
 
 
-# Builds a memorization set for chunking: one round for each chunk.
+# Chooses which words each round removes for chunking: one round for each chunk.
 # Inputs: chunks (list[str]) - the chunks of the text, in order.
 #         mode (str) - HIDE_MODE to blank out only the round's own chunk, or SHOW_MODE
 #             to blank out every other chunk.
-# Output: list[str] - the text for each round, with one more entry than there are
-#         chunks. Entry 0 is Round 0 (the full text). The chunks are joined into one
-#         paragraph.
+# Outputs: list[str] - the words of the whole text. The chunks are joined into one
+#              paragraph.
+#          list[set[int]] - for each round, the indices of the words that it removes,
+#              with one more entry than there are chunks. Entry 0 is Round 0 (nothing
+#              removed).
 # Raises: ValueError if the chunks or mode can't be used.
-def build_chunk_set(chunks, mode):
+def choose_removed_chunks(chunks, mode):
     if not are_valid_chunks(chunks, mode):
         raise ValueError("The chunks or mode can't be used.")
 
@@ -59,11 +61,20 @@ def build_chunk_set(chunks, mode):
 
     # Round 0 shows everything, and each of the others blanks out words based on its
     # own chunk
-    rounds = [build_round(words, set())]
+    rounds = [set()]
     for indices in chunk_indices:
         if mode == HIDE_MODE:
-            removed_indices = removable_indices & indices
+            rounds.append(removable_indices & indices)
         else:
-            removed_indices = removable_indices - indices
-        rounds.append(build_round(words, removed_indices))
-    return rounds
+            rounds.append(removable_indices - indices)
+    return words, rounds
+
+
+# Builds a memorization set for chunking: one round for each chunk.
+# Inputs: chunks, mode - the same as for choose_removed_chunks.
+# Output: list[str] - the text for each round, with one more entry than there are
+#         chunks. Entry 0 is Round 0 (the full text).
+# Raises: ValueError if the chunks or mode can't be used.
+def build_chunk_set(chunks, mode):
+    words, rounds = choose_removed_chunks(chunks, mode)
+    return [build_round(words, removed_indices) for removed_indices in rounds]

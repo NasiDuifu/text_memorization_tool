@@ -6,10 +6,9 @@ import { switchMethod, switchMode } from "./home_inputs.js";
 import { changeRound, goToFirstRound, goToLastRound, startPeek } from "./rounds.js";
 import { getSetting } from "./saved_settings.js";
 import { homeScreen, memorizationScreen } from "./screens.js";
-import { openMainSettings } from "./settings_window.js";
+import { openMainSettings, openUiSettings } from "./settings_window.js";
 import { getKeybind, isNeededForTyping } from "./shared/keys.js";
 import { toggleSidebar } from "./sidebar.js";
-import { openUiSettings } from "./ui_settings_window.js";
 import { resetZoom, zoomBy } from "./zoom.js";
 
 // The keybinds of the zoom that is built into the window, which is never used

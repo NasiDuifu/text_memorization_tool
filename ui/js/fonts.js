@@ -15,7 +15,7 @@ export const DEFAULT_FONT = "nunito";
 // Goes before the names of installed fonts, to tell them apart from default ones
 export const INSTALLED_PREFIX = "installed:";
 
-const uiSettingsProblems = document.getElementById("settings-problems");
+const settingsProblems = document.getElementById("settings-problems");
 
 // The loaded styles of the current font, if it's an installed one
 let currentFontFaces = [];
@@ -96,6 +96,6 @@ export async function selectFont(font) {
   const wasLoaded = await setFont(font);
   await saveSettings();
   if (!wasLoaded) {
-    showProblems([`${getSystemName(font)} couldn't be loaded.`], uiSettingsProblems);
+    showProblems([`${getSystemName(font)} couldn't be loaded.`], settingsProblems);
   }
 }

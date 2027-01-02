@@ -1,5 +1,6 @@
 /*
- * Zooms in and out.
+ * Zooms in and out. The home screen and the memorization screen have their own zoom levels:
+ * one is for the whole window, and the other is only for the memorization text.
  */
 
 import { changeSettings, getSetting, saveSettings } from "./saved_settings.js";
@@ -25,22 +26,57 @@ const zoomInButton = document.getElementById("zoom-in-button");
 // Mouse wheel movement that hasn't been used for zooming yet
 let wheelMovement = 0;
 
-// Changes the zoom level. Everything sized in "rem" in the CSS files resizes.
-// Input:  newZoom (number) - the new zoom level, in percent. Levels outside of
-//             the allowed range are moved to the nearest allowed level.
+// The zoom level that the zoom control changes, as the name of its setting: "zoom" for the
+// whole window, or "text_zoom" for only the memorization text
+let currentLevel = "zoom";
+
+// Shows the current zoom level in the zoom control.
+// Inputs: none.
 // Outputs: none.
-export function setZoom(newZoom) {
-  const oldZoom = getSetting("zoom");
-  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
-  changeSettings({ zoom });
-  document.documentElement.style.fontSize = `${BASE_FONT_SIZE * zoom / 100}px`;
+function updateZoomControl() {
+  const zoom = getSetting(currentLevel);
   zoomLabel.textContent = `${zoom}%`;
-  updateSidebarWidth();
 
   // Disable a zoom button at the end of the range
   zoomOutButton.disabled = zoom === MIN_ZOOM;
   zoomInButton.disabled = zoom === MAX_ZOOM;
+}
 
+// Chooses which zoom level the zoom control changes.
+// Input:  level (string) - "zoom" for the whole window, or "text_zoom" for only the
+//             memorization text.
+// Outputs: none.
+export function setCurrentLevel(level) {
+  currentLevel = level;
+  updateZoomControl();
+}
+
+// Changes both zoom levels. Everything sized in "rem" in the CSS files resizes with the
+// window's level. The memorization text also resizes with its own, using "--text-zoom".
+// Input:  levels (object) - the "zoom" and "text_zoom", in percent. If one is left out, it
+//             goes back to the normal level.
+// Outputs: none.
+export function setZoomLevels({ zoom = DEFAULT_ZOOM, text_zoom: textZoom = DEFAULT_ZOOM }) {
+  changeSettings({ zoom, text_zoom: textZoom });
+  const { style } = document.documentElement;
+  style.fontSize = `${BASE_FONT_SIZE * zoom / 100}px`;
+  style.setProperty("--text-zoom", textZoom / 100);
+  updateSidebarWidth();
+  updateZoomControl();
+}
+
+// Changes the current zoom level, and saves it if the user wants it to be remembered.
+// Input:  newZoom (number) - the new zoom level, in percent. Levels outside of
+//             the allowed range are moved to the nearest allowed level.
+// Outputs: none.
+function setZoom(newZoom) {
+  const oldZoom = getSetting(currentLevel);
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+  setZoomLevels({
+    zoom: getSetting("zoom"),
+    text_zoom: getSetting("text_zoom"),
+    [currentLevel]: zoom,
+  });
   if (getSetting("remember_zoom") && zoom !== oldZoom) {
     saveSettings();
   }
@@ -51,7 +87,7 @@ export function setZoom(newZoom) {
 //             out.
 // Outputs: none.
 export function zoomBy(steps) {
-  setZoom(getSetting("zoom") + steps * ZOOM_STEP);
+  setZoom(getSetting(currentLevel) + steps * ZOOM_STEP);
 }
 
 // Goes back to the normal zoom level.

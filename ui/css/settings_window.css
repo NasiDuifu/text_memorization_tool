@@ -1,15 +1,13 @@
 /*
- * The Settings and UI Settings windows. The Keybinds menu is in keybind_menu.css.
+ * The Settings window. Its Keybinds menu is in keybind_menu.css.
  */
 
-#settings-dialog,
 #main-settings-dialog {
   width: min(39rem, 100vw - 2.5rem);
 }
 
-/* Both settings windows are always as tall as the app window allows, so they're the
-   same size and don't change when the tab does. Their menus scroll if they don't fit. */
-#settings-dialog .dialog-window,
+/* The window is always as tall as the app window allows, so it doesn't change size when
+   the tab does. Its menus scroll if they don't fit. */
 #main-settings-dialog .dialog-window {
   height: calc(100vh - 2.5rem);
 }
@@ -57,20 +55,20 @@
   font-weight: 700;
 }
 
-/* Shortcuts to the sections of the selected tab's menu, indented below it */
-.settings-shortcuts {
+/* The tabs inside of another tab, indented below it */
+.settings-inner-tabs {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   padding-left: 0.6rem;
 }
 
-.settings-shortcuts[hidden] {
+.settings-inner-tabs[hidden] {
   display: none;
 }
 
-.settings-shortcuts button {
-  font-size: 0.9rem;
+.settings-inner-tabs button {
+  font-size: 1rem;
   white-space: nowrap;
 }
 
@@ -99,6 +97,16 @@
   display: none;
 }
 
+/* Holds the menus of the tabs inside of another tab. It isn't a box of its own, so they
+   have the same layout as the other menus. */
+.settings-menu-group {
+  display: contents;
+}
+
+.settings-menu-group[hidden] {
+  display: none;
+}
+
 /* A setting: its name on the left, and its textbox, switch, or button on the right */
 .setting {
   display: flex;
@@ -124,7 +132,7 @@
   opacity: 0.3;
 }
 
-/* Bottom of the Settings window, which is below both the tabs and the menu */
+/* Bottom of the window, which is below both the tabs and the menu */
 .settings-footer {
   display: flex;
   flex-direction: column;
@@ -132,6 +140,10 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0 1.25rem 1.25rem;
+}
+
+.settings-footer[hidden] {
+  display: none;
 }
 
 .settings-footer .problems {

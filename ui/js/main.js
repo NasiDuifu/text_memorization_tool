@@ -12,6 +12,7 @@
  */
 
 import { connectEditSessionWindow, openEditSession } from "./edit_session_window.js";
+import { connectFontMenu } from "./font_menu.js";
 import { canFontExist, DEFAULT_FONT, setFont } from "./fonts.js";
 import {
   connectHomeInputs,
@@ -31,10 +32,15 @@ import { connectSettingsWindow } from "./settings_window.js";
 import { connectSidebar, setHiddenSections } from "./sidebar.js";
 import { connectSidebarWidth, setSidebarWidth } from "./sidebar_width.js";
 import { connectStartButton } from "./start_button.js";
-import { connectThemeWindow } from "./theme_window.js";
-import { DEFAULT_THEME, doesThemeExist, setCustomThemes, setTheme } from "./themes.js";
-import { connectUiSettingsWindow } from "./ui_settings_window.js";
-import { connectZoom, resetZoom, setZoom } from "./zoom.js";
+import { connectThemeWindow, openEditTheme } from "./theme_window.js";
+import {
+  connectThemeCards,
+  DEFAULT_THEME,
+  doesThemeExist,
+  setCustomThemes,
+  setTheme,
+} from "./themes.js";
+import { connectZoom, setZoomLevels } from "./zoom.js";
 
 // Connects every part of the page, so that it reacts to the user.
 // Inputs: none.
@@ -59,9 +65,10 @@ function connectPage() {
   connectEditSessionWindow();
 
   // Settings
-  connectUiSettingsWindow();
-  connectThemeWindow();
   connectSettingsWindow();
+  connectThemeCards(openEditTheme);
+  connectThemeWindow();
+  connectFontMenu();
 }
 
 // Loads the saved settings, and uses them.
@@ -73,10 +80,9 @@ async function loadSettings() {
   setHiddenSections(settings.hidden_sections);
   setCustomThemes(settings.custom_themes);
 
-  // Set the zoom level first, because changing it saves the settings if they're set
-  // to remember it
+  // Go back to the zoom levels used last
   if (settings.remember_zoom) {
-    setZoom(settings.zoom);
+    setZoomLevels(settings);
   }
   changeSettings({
     default_rounds: settings.default_rounds,
@@ -102,7 +108,7 @@ async function loadSettings() {
 connectPage();
 setTheme(DEFAULT_THEME);
 setFont(DEFAULT_FONT);
-resetZoom();
+setZoomLevels({});
 
 // Load the user's data. Python's functions can only be used once pywebview is ready.
 window.addEventListener("pywebviewready", loadSettings);

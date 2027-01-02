@@ -95,12 +95,13 @@ class PageApi:
     # Checks the user's inputs, and builds the rounds if they are all valid.
     # Input:  inputs (dict) - the inputs.
     # Output: dict - "problems" is a list of messages saying what needs to be
-    #         fixed, and "rounds" is a list with the text for each round. One
-    #         of the two is always empty.
+    #         fixed. If there aren't any, there's also "words" and "rounds", in the
+    #         format described at build_rounds in input_conversion.py.
     def create_rounds(self, inputs):
         problems = find_input_problems(inputs)
-        rounds = [] if problems else build_rounds(inputs)
-        return {"problems": problems, "rounds": rounds}
+        if problems:
+            return {"problems": problems}
+        return {"problems": [], **build_rounds(inputs)}
 
     # Gets the texts that the user has used lately.
     # Inputs: none.

@@ -2,6 +2,10 @@
  * Checks, converts, and compares colors. Colors are text like "#e3f0fb".
  */
 
+// The lowest contrast that large or bold text should have, according to the web's
+// accessibility guidelines
+const READABLE_CONTRAST = 3;
+
 // What a valid color looks like: "#" and 6 characters from 0-9 or A-F
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
@@ -40,12 +44,14 @@ function getContrast(color1, color2) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// Picks the color that's the easiest to read on a background.
-// Inputs: colors (array of strings) - the colors to pick from.
+// Picks a color for text on a background: the first one that's easy to read. If none of them
+// are, picks the one that's the easiest.
+// Inputs: colors (array of strings) - the colors to pick from, starting with the best one.
 //         background (string) - the background's color.
 // Output: string - the color.
 export function pickReadableColor(colors, background) {
-  return colors.reduce((best, color) =>
+  const readable = colors.find((color) => getContrast(color, background) >= READABLE_CONTRAST);
+  return readable ?? colors.reduce((best, color) =>
     getContrast(color, background) > getContrast(best, background) ? color : best
   );
 }

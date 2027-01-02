@@ -30,13 +30,14 @@
 @import url("home_screen.css");
 @import url("chunk_inputs.css");
 @import url("memorization_screen.css");
+@import url("blanks.css");
 @import url("zoom.css");
 @import url("bottom_row.css");
 
 /* The windows */
 @import url("session_windows.css");
 @import url("theme_window.css");
-@import url("settings_windows.css");
+@import url("settings_window.css");
 @import url("keybind_menu.css");
 @import url("theme_cards.css");
 @import url("font_cards.css");

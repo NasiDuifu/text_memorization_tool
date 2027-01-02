@@ -23,7 +23,7 @@ from PyInstaller.utils.win32.versioninfo import (
 
 # What Windows shows about the app. Change the version here before making a new installer.
 APP_NAME = "Text Memorization Tool"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PUBLISHER = "NasiDuifu"
 
 INSTALLER_FOLDER = Path(SPECPATH)

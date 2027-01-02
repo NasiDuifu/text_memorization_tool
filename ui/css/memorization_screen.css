@@ -45,7 +45,8 @@
 /* The scrolling area inside of the round text box, with text like in a textbox. This
    centers the round text. Automatic margins share out the leftover space, so
    text that is too tall to fit starts at the top and scrolls instead. Lines
-   only wrap at spaces, so a single blank is never split across two lines. */
+   only wrap at spaces, so a single blank is never split across two lines. The text has
+   its own zoom level, which is set in zoom.js. */
 #round-scroller {
   display: flex;
   width: 100%;
@@ -53,11 +54,15 @@
   padding: 1.1rem 0.4rem;
   overflow-y: auto;
   outline: none;
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--text-zoom));
   line-height: 1.4;
 }
 
-#round-text {
+.round-text {
   margin: auto;
   text-align: center;
+}
+
+.round-text[hidden] {
+  display: none;
 }

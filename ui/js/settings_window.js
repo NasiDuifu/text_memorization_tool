@@ -1,5 +1,6 @@
 /*
- * The Settings window. Its Keybinds menu is in keybind_menu.js.
+ * The Settings window. Its Keybinds menu is in keybind_menu.js, and the menus of its UI
+ * Settings tab are in themes.js and font_menu.js.
  */
 
 import { updateStartingInputs } from "./home_inputs.js";
@@ -19,6 +20,10 @@ const mainSettingsButton = document.getElementById("main-settings-button");
 const mainSettingsDialog = document.getElementById("main-settings-dialog");
 const mainSettingsForm = document.getElementById("main-settings-form");
 const mainSettingsCloseButton = document.getElementById("main-settings-close-button");
+const settingsTabs = document.getElementById("settings-tabs");
+const uiTab = document.getElementById("ui-tab");
+const uiTabs = document.getElementById("ui-tabs");
+const settingsFooter = document.getElementById("settings-footer");
 const defaultRoundsInput = document.getElementById("default-rounds-input");
 const defaultSeedInput = document.getElementById("default-seed-input");
 const randomSeedSwitch = document.getElementById("random-seed-switch");
@@ -28,6 +33,19 @@ const clearPastTextsButton = document.getElementById("clear-past-texts-button");
 const mainSettingsProblems = document.getElementById("main-settings-problems");
 const mainSettingsSubmitButton = document.getElementById("main-settings-submit-button");
 
+// Shows one of the window's tabs. This is the function that connectTabs returns.
+let showSettingsTab = null;
+
+// Shows the parts of the window that only some of the tabs use: the tabs inside of UI
+// Settings, and the Apply Changes button for the others.
+// Input:  tab (element) - the tab that is being shown.
+// Outputs: none.
+function updateTabParts(tab) {
+  const isUi = tab === uiTab;
+  uiTabs.hidden = !isUi;
+  settingsFooter.hidden = isUi;
+}
+
 // Turns off the default seed's textbox while random seeds are on, because the
 // default seed isn't used then.
 // Inputs: none.
@@ -36,7 +54,7 @@ function updateDefaultSeedInput() {
   defaultSeedInput.disabled = randomSeedSwitch.checked;
 }
 
-// Opens the window, and fills in the current settings.
+// Opens the window at the tab that was used last, and fills in the current settings.
 // Inputs: none.
 // Outputs: none.
 export function openMainSettings() {
@@ -49,6 +67,14 @@ export function openMainSettings() {
   updateDefaultSeedInput();
   editKeybinds(getSetting("keybinds"));
   mainSettingsDialog.showModal();
+}
+
+// Opens the window at the UI Settings tab.
+// Inputs: none.
+// Outputs: none.
+export function openUiSettings() {
+  openMainSettings();
+  showSettingsTab(uiTab);
 }
 
 // Gets what the user entered in the window. The settings have the same names as in
@@ -173,6 +199,12 @@ function openForgetPopup(limit, forgotten, onContinue) {
 function submitMainSettings(event) {
   // Stop the page from reloading, which is what forms normally do
   event.preventDefault();
+
+  // Pressing Enter in the Font menu's search line shouldn't apply the other tabs' changes
+  if (settingsFooter.hidden) {
+    return;
+  }
+
   const entered = getEnteredSettings();
   const problems = findSettingProblems(entered);
   showProblems(problems, mainSettingsProblems);
@@ -196,7 +228,8 @@ function submitMainSettings(event) {
 export function connectSettingsWindow() {
   mainSettingsButton.addEventListener("click", openMainSettings);
   connectWindow(mainSettingsDialog, mainSettingsCloseButton);
-  connectTabs(mainSettingsDialog);
+  showSettingsTab = connectTabs(settingsTabs, updateTabParts);
+  connectTabs(uiTabs);
   connectKeybindMenu();
   mainSettingsForm.addEventListener("input", () => showProblems([], mainSettingsProblems));
   mainSettingsForm.addEventListener("submit", submitMainSettings);

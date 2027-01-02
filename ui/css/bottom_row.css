@@ -40,7 +40,8 @@
   margin-top: 0.8rem;
 }
 
-#send-button {
+#send-button,
+#check-button {
   grid-column: 2;
 }
 
@@ -93,10 +94,21 @@
   justify-self: center;
 }
 
+/* The Check and Exit buttons stay side by side, and are narrower so that they fit */
+.exit-row.stacked {
+  --sidebar-button-space: 0px;
+}
+
+.stacked #check-button,
 .stacked #exit-button {
   grid-row: 1;
-  grid-column: 1 / -1;
+  padding: 0 1rem;
+}
+
+.stacked #exit-button {
+  grid-column: 3;
   justify-self: end;
+  margin-left: 8px;
 }
 
 .stacked #zoom-control {
@@ -108,12 +120,16 @@
   grid-row: 2;
 }
 
+.screen:has(.exit-row.stacked) {
+  scroll-padding-bottom: calc(var(--bottom-row-height) + 3.75rem);
+}
+
 .screen:has(.send-row.stacked) {
   scroll-padding-bottom: calc(var(--bottom-row-height) + 6.5rem);
 }
 
 .exit-row {
-  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto auto;
+  grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto minmax(max-content, 1fr);
 }
 
 /* The sidebar button is below the sidebar while it's open, so it doesn't need room */

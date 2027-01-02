@@ -26,7 +26,7 @@ async function startMemorizing() {
   // Turn off the button so the inputs can't be sent twice
   sendButton.disabled = true;
   try {
-    const { problems, rounds } = await window.pywebview.api.create_rounds(inputs);
+    const { problems, words, rounds } = await window.pywebview.api.create_rounds(inputs);
     showProblems(problems, homeProblems);
     scrollToProblems();
     if (problems.length > 0) {
@@ -34,7 +34,9 @@ async function startMemorizing() {
     }
 
     showScreen(memorizationScreen);
-    openRounds(rounds);
+
+    // The blanks can be typed in, except when chunking only shows one chunk
+    openRounds(words, rounds, inputs.mode !== "show");
     if ("chunks" in inputs) {
       await savePastText({ chunks: inputs.chunks, mode: inputs.mode });
     } else {

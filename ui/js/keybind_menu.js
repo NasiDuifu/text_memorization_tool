@@ -145,6 +145,14 @@ async function resetKeybinds() {
 export function connectKeybindMenu() {
   for (const row of keybindRows) {
     const button = row.querySelector(".keybind-button");
+
+    // Keep the button selected while it's being pressed. Macs don't do this on their own,
+    // so clicking it again would start waiting for keys again instead of canceling.
+    button.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      button.focus();
+    });
+
     button.addEventListener("click", () => {
       button.focus();
       setRecordingRow(row === recordingRow ? null : row);

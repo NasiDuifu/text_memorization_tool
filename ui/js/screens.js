@@ -4,6 +4,7 @@
  */
 
 import { moveMenuWithScreen } from "./sidebar.js";
+import { setCurrentLevel } from "./zoom.js";
 
 export const homeScreen = document.getElementById("home-screen");
 export const memorizationScreen = document.getElementById("memorization-screen");
@@ -11,6 +12,7 @@ const sendRow = document.querySelector(".send-row");
 const exitRow = document.querySelector(".exit-row");
 const sendButton = document.getElementById("send-button");
 const saveSessionButton = document.getElementById("save-session-button");
+const checkButton = document.getElementById("check-button");
 const exitButton = document.getElementById("exit-button");
 const zoomControl = document.getElementById("zoom-control");
 
@@ -21,8 +23,10 @@ export function showScreen(screen) {
   homeScreen.hidden = screen !== homeScreen;
   memorizationScreen.hidden = screen !== memorizationScreen;
 
-  // Both screens share the zoom control, which is at the end of the bottom row
+  // Both screens share the zoom control, which is at the end of the bottom row. On the
+  // memorization screen, it only changes the size of the text.
   screen.querySelector(".bottom-right").append(zoomControl);
+  setCurrentLevel(screen === memorizationScreen ? "text_zoom" : "zoom");
   moveMenuWithScreen();
 }
 
@@ -76,7 +80,7 @@ export function connectScreens() {
   // Arrange the bottom row again when its space or its buttons change size
   const observer = new ResizeObserver(arrangeBottomRow);
   for (const element of [
-    sendRow, sendButton, saveSessionButton, exitRow, exitButton, zoomControl,
+    sendRow, sendButton, saveSessionButton, exitRow, checkButton, exitButton, zoomControl,
   ]) {
     observer.observe(element);
   }

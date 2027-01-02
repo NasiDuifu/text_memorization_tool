@@ -10,8 +10,10 @@ import { convertRgbColor, getBrightness, pickReadableColor } from "./shared/colo
 // storage/settings.py.
 export const DEFAULT_THEME = "light";
 
-// The colors that error messages can have in a custom theme
-const PROBLEM_COLORS = ["#b3261e", "#ff8a80"];
+// The colors that correct answers, and wrong answers and error messages, can have in a custom
+// theme. The first one that is easy to read on the theme's background is used.
+const CORRECT_COLORS = ["#147a34", "#7bd88f", "#0a3d1a", "#d3f7da"];
+const PROBLEM_COLORS = ["#b3261e", "#ff8a80", "#5f0f0a", "#ffdcd8"];
 
 const customThemesSection = document.getElementById("custom-themes");
 const customThemeTemplate = document.getElementById("custom-theme-template");
@@ -40,6 +42,7 @@ function applyThemeColors(element, { background, main }) {
   element.style.setProperty("--background-color", background);
   element.style.setProperty("--main-color", main);
   element.style.setProperty("--problem-color", pickReadableColor(PROBLEM_COLORS, background));
+  element.style.setProperty("--correct-color", pickReadableColor(CORRECT_COLORS, background));
 
   // Make scrollbars match a light or dark background
   const isDark = getBrightness(background) < getBrightness(main);
@@ -51,7 +54,7 @@ function applyThemeColors(element, { background, main }) {
 // Outputs: none.
 function removeThemeColors(element) {
   for (const property of [
-    "--background-color", "--main-color", "--problem-color", "color-scheme",
+    "--background-color", "--main-color", "--problem-color", "--correct-color", "color-scheme",
   ]) {
     element.style.removeProperty(property);
   }
