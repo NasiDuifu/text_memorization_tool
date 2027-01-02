@@ -14,6 +14,7 @@ const nextButton = document.getElementById("next-button");
 const roundScroller = document.getElementById("round-scroller");
 const roundText = document.getElementById("round-text");
 const fullText = document.getElementById("full-text");
+const clearButton = document.getElementById("clear-button");
 const checkButton = document.getElementById("check-button");
 
 // The words of the text, and the indices of the words that each round hides. The format is
@@ -39,6 +40,32 @@ function getCurrentAnswers() {
   return roundAnswers && roundAnswers[currentRound];
 }
 
+// Checks whether the button should uncheck the answers, instead of checking them. It should
+// when some are checked, and there's nothing new to check.
+// Input:  answers (Map) - the round's answers.
+// Output: boolean - whether the button should uncheck them.
+function canUncheck(answers) {
+  const typed = [...answers.values()].filter((answer) => answer.text.trim() !== "");
+  return typed.length > 0 && typed.every((answer) => answer.isCorrect !== null);
+}
+
+// Updates the Clear and Check buttons to match the answers of the current round.
+// Inputs: none.
+// Outputs: none.
+function updateAnswerButtons() {
+  const answers = getCurrentAnswers() ?? new Map();
+  clearButton.disabled = [...answers.values()].every((answer) => answer.text === "");
+  checkButton.textContent = canUncheck(answers) ? "Uncheck" : "Check";
+}
+
+// Updates the results, and the Clear and Check buttons, to match the answers of the current round.
+// Inputs: none.
+// Outputs: none.
+function updateResults() {
+  showResults(getCurrentAnswers() ?? new Map(), words);
+  updateAnswerButtons();
+}
+
 // Updates the label, arrow buttons, text, and results to match the current round.
 // Inputs: none.
 // Outputs: none.
@@ -56,8 +83,9 @@ function showCurrentRound() {
   endPeek();
   const answers = getCurrentAnswers();
   showText(roundText, words, rounds[currentRound], answers);
-  showResults(answers ?? new Map(), words);
+  updateResults();
   checkButton.hidden = answers === null || rounds[currentRound].length === 0;
+  clearButton.hidden = checkButton.hidden;
   roundScroller.scrollTop = 0;
 
   // Disable an arrow when there are no more rounds in its direction
@@ -186,8 +214,8 @@ function endPeek() {
   }
 }
 
-// Remembers what the user typed in a blank. It isn't checked anymore, so it's also removed
-// from the results.
+// Remembers what the user typed in a blank. It isn't checked anymore, so if it was, it's
+// also removed from the results.
 // Inputs: index (number) - the index of the word that the blank hides.
 //         text (string) - the blank's text.
 // Outputs: none.
@@ -195,8 +223,12 @@ function saveAnswer(index, text) {
   const answers = getCurrentAnswers();
   const wasChecked = (answers.get(index)?.isCorrect ?? null) !== null;
   answers.set(index, { text, isCorrect: null });
+
+  // Only update the results if they changed, since that scrolls them back to the top
   if (wasChecked) {
-    showResults(answers, words);
+    updateResults();
+  } else {
+    updateAnswerButtons();
   }
 }
 
@@ -211,13 +243,45 @@ function checkAnswers() {
     answer.isCorrect = isEmpty ? null : isAnswerCorrect(answer.text, words[index][1]);
   }
   showAnswerColors(roundText, answers);
-  showResults(answers, words);
+  updateResults();
   if ([...answers.values()].every((answer) => answer.isCorrect === null)) {
     showResultMessage("Type a word in a blank first.");
   }
 }
 
-// Connects the arrow buttons, the round number, the blanks, and the Check button.
+// Removes the colors and results of the current round. What the user typed stays.
+// Inputs: none.
+// Outputs: none.
+function uncheckAnswers() {
+  const answers = getCurrentAnswers();
+  for (const answer of answers.values()) {
+    answer.isCorrect = null;
+  }
+  showAnswerColors(roundText, answers);
+  updateResults();
+}
+
+// Checks or unchecks the answers, depending on what the button says.
+// Inputs: none.
+// Outputs: none.
+function pressCheckButton() {
+  if (canUncheck(getCurrentAnswers())) {
+    uncheckAnswers();
+  } else {
+    checkAnswers();
+  }
+}
+
+// Empties the blanks of the current round, and removes its results.
+// Inputs: none.
+// Outputs: none.
+function clearAnswers() {
+  getCurrentAnswers().clear();
+  showCurrentRound();
+}
+
+// Connects the arrow buttons, the round number, the blanks, and the Clear and Check
+// buttons.
 // Inputs: none.
 // Outputs: none.
 export function connectRounds() {
@@ -227,7 +291,8 @@ export function connectRounds() {
   roundInput.addEventListener("keydown", finishTypingRound);
   roundInput.addEventListener("blur", goToTypedRound);
   connectBlanks(roundText, saveAnswer, checkAnswers);
-  checkButton.addEventListener("click", checkAnswers);
+  clearButton.addEventListener("click", clearAnswers);
+  checkButton.addEventListener("click", pressCheckButton);
 
   // Letting go of any key, or leaving the app, ends peeking
   window.addEventListener("keyup", endPeek);

@@ -162,9 +162,10 @@
     <!-- Results of checking the answers (hidden when empty) -->
     <div id="answer-results" role="status"></div>
 
-    <!-- Check button (bottom center), and Exit button (bottom right, next to the zoom
-         control) -->
+    <!-- Check button (bottom center), which rounds.js changes to "Uncheck", with the Clear
+         button to its left, and Exit button (bottom right, next to the zoom control) -->
     <div class="bottom-row exit-row">
+      <button id="clear-button" type="button" hidden>Clear</button>
       <button id="check-button" class="main-button" type="button" hidden>Check</button>
       <div class="bottom-right">
         <button id="exit-button" type="button">Exit</button>

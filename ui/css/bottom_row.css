@@ -45,6 +45,19 @@
   grid-column: 2;
 }
 
+/* A hidden copy of the button's longest text is below it, so that the button is always the
+   same width */
+#check-button {
+  flex-direction: column;
+}
+
+#check-button::after {
+  content: "Uncheck";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 #save-session-button {
   padding: 0 1rem;
   white-space: nowrap;
@@ -94,11 +107,12 @@
   justify-self: center;
 }
 
-/* The Check and Exit buttons stay side by side, and are narrower so that they fit */
+/* The Clear, Check, and Exit buttons stay side by side, and are narrower so that they fit */
 .exit-row.stacked {
   --sidebar-button-space: 0px;
 }
 
+.stacked #clear-button,
 .stacked #check-button,
 .stacked #exit-button {
   grid-row: 1;
@@ -120,16 +134,38 @@
   grid-row: 2;
 }
 
+/* If they still don't fit, the Exit button goes between them and the zoom control */
+.exit-row.packed #exit-button {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.exit-row.packed #zoom-control {
+  grid-row: 3;
+}
+
 .screen:has(.exit-row.stacked) {
   scroll-padding-bottom: calc(var(--bottom-row-height) + 3.75rem);
 }
 
+.screen:has(.exit-row.packed),
 .screen:has(.send-row.stacked) {
   scroll-padding-bottom: calc(var(--bottom-row-height) + 6.5rem);
 }
 
 .exit-row {
   grid-template-columns: minmax(var(--sidebar-button-space), 1fr) auto minmax(max-content, 1fr);
+}
+
+/* The Clear button goes between the sidebar button and the Check button */
+.exit-row:has(#clear-button:not([hidden])) {
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+}
+
+#clear-button {
+  grid-column: 1;
+  justify-self: end;
+  margin: 0 8px 0 var(--sidebar-button-space);
 }
 
 /* The sidebar button is below the sidebar while it's open, so it doesn't need room */
